@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { jsPDF } from "jspdf";
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown,
   Copy, Download, FileCheck2, FileText, Fingerprint, Lightbulb, MessageCircle,
@@ -24,6 +25,7 @@ function formalQuestion(question: string) {
 
 function App() {
   const [request, setRequest] = useState("");
+  const [uiScale, setUiScale] = useState(1);
   const [selectedType, setSelectedType] = useState<ProjectType | "Auto">("Auto");
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [tone, setTone] = useState<"Friendly" | "Formal">("Friendly");
@@ -31,6 +33,7 @@ function App() {
   const [brief, setBrief] = useState("");
   const [copied, setCopied] = useState("");
   const [showAll, setShowAll] = useState(false);
+  const [showEvidence, setShowEvidence] = useState(false);
 
   const activeLabel = activeTab === "brief" ? "Brief builder" : activeTab === "questions" ? "Client questions" : "Request review";
   const confirmedPercent = analysis?.clarity ?? 0;
@@ -71,6 +74,117 @@ function App() {
     URL.revokeObjectURL(url);
   }
 
+async function downloadBriefPDF() {  const doc = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4",
+  });
+  const fontResponse = await fetch("/fonts/NotoSans-VariableFont_wdth,wght.ttf");
+
+if (!fontResponse.ok) {
+  alert("Font file not found. Please check public/fonts.");
+  return;
+}
+
+const fontBuffer = await fontResponse.arrayBuffer();
+const fontBytes = new Uint8Array(fontBuffer);
+let fontBinary = "";
+
+for (let i = 0; i < fontBytes.length; i++) {
+  fontBinary += String.fromCharCode(fontBytes[i]);
+}
+
+const fontBase64 = btoa(fontBinary);
+
+doc.addFileToVFS("NotoSans.ttf", fontBase64);
+doc.addFont("NotoSans.ttf", "NotoSans", "normal");
+doc.setFont("NotoSans", "normal");
+
+  const margin = 18;
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const maxWidth = pageWidth - margin * 2;
+const matchingExample = examples.find(
+  (example) => example.text === request
+);
+
+const projectName =
+  matchingExample?.label ||
+  (() => {
+    const text = request.toLowerCase();
+
+    const patterns = [
+  // Healthcare
+  { pattern: /hospital|clinic|doctor|patient|appointment/, name: "Hospital Appointment App" },
+  { pattern: /pharmacy|medicine delivery|medical store/, name: "Pharmacy Management App" },
+  { pattern: /telemedicine|online consultation|video consultation/, name: "Telemedicine App" },
+
+  // Education
+  { pattern: /college|student|attendance|classroom|school/, name: "Student Management App" },
+  { pattern: /online learning|e-learning|course platform|lms/, name: "E-Learning Platform" },
+  { pattern: /exam|quiz|assessment|test preparation/, name: "Online Examination System" },
+
+  // Business and services
+  { pattern: /restaurant|cafe|coffee shop|food ordering/, name: "Restaurant Website" },
+  { pattern: /hotel|room booking|accommodation/, name: "Hotel Booking System" },
+  { pattern: /travel|tourism|trip planner|tour package/, name: "Travel Booking App" },
+  { pattern: /banking|bank account|money transfer/, name: "Banking App" },
+  { pattern: /employee|payroll|human resources|hr management/, name: "Employee Management System" },
+  { pattern: /inventory|stock management|warehouse/, name: "Inventory Management System" },
+  { pattern: /real estate|property listing|house rental/, name: "Real Estate Platform" },
+
+  // E-commerce
+  { pattern: /bakery|baker|cake shop/, name: "Bakery Website" },
+  { pattern: /online store|e-commerce|ecommerce|shopping cart/, name: "Online Store" },
+  { pattern: /fashion|clothing|apparel/, name: "Fashion Store Website" },
+
+  // Creative and design
+  { pattern: /photography|photographer|photo studio/, name: "Photography Website" },
+  { pattern: /skincare|skin care|organic beauty/, name: "Skincare Brand Design" },
+  { pattern: /logo|brand identity|branding/, name: "Brand Identity Design" },
+  { pattern: /poster|brochure|flyer/, name: "Graphic Design Project" },
+
+  // Technology
+  { pattern: /chatbot|customer support bot|virtual assistant/, name: "AI Chatbot" },
+  { pattern: /portfolio|personal website|resume website/, name: "Portfolio Website" },
+  { pattern: /weather forecast|weather prediction/, name: "Weather Forecast App" },
+  { pattern: /electricity monitoring|energy monitoring|smart meter/, name: "Smart Energy Monitoring System" },
+  { pattern: /task management|project management|to-do list/, name: "Task Management App" },
+];
+
+    const match = patterns.find(item => item.pattern.test(text));
+
+    return match?.name || `${analysis?.projectType || "Project"} Project`;
+  })();
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+doc.setFont("NotoSans", "bold");
+doc.setFontSize(16);
+doc.text("BRIEFREADY - PROJECT BRIEF", margin, 20);
+
+doc.setFont("NotoSans", "bold");
+doc.setFontSize(12);
+doc.text(`PROJECT NAME: ${projectName}`, margin, 28);
+
+doc.setFont("NotoSans", "normal");
+doc.setFontSize(10);
+
+  const lines = doc.splitTextToSize(brief, maxWidth);
+let y = 40;
+  lines.forEach((line: string) => {
+    if (y > pageHeight - margin) {
+      doc.addPage();
+      y = margin;
+    }
+
+    doc.text(line, margin, y);
+    y += 6;
+  });
+
+  doc.save("briefready-project-brief.pdf");
+}
+
+
   function reset() {
     setAnalysis(null); setRequest(""); setBrief(""); setSelectedType("Auto"); setActiveTab("overview"); setShowAll(false);
   }
@@ -78,7 +192,7 @@ function App() {
   const questionsText = analysis?.questions.map((q, i) => `${i + 1}. ${tone === "Friendly" ? q : formalQuestion(q)}`).join("\n") ?? "";
 
   return (
-    <div className="app-shell">
+<div className="app-shell" style={{ zoom: uiScale }}>
       <aside className="sidebar">
         <div className="brand-lockup">
           <div className="brand-mark"><span/><span/><span/></div>
@@ -90,15 +204,37 @@ function App() {
         <button className={`side-link ${activeTab === "brief" ? "active" : ""}`} onClick={() => setActiveTab("brief")}><FileText size={17}/> Brief builder</button>
         <button className={`side-link ${activeTab === "questions" ? "active" : ""}`} onClick={() => setActiveTab("questions")}><MessageCircle size={17}/> Client questions</button>
         <div className="side-bottom">
-          <div className="privacy-card"><ShieldCheck size={18}/><div><strong>Private by design</strong><p>Your request stays in this browser session. No account needed.</p></div></div>
-          <div className="profile-row"><div className="avatar">TT</div><div><strong>Think Together</strong><small>Project workspace</small></div><ChevronDown size={15}/></div>
+          <div className="privacy-card">
+            <ShieldCheck size={18}/>
+            <div>
+              <strong>Private by design</strong>
+              <p>Your request stays in this browser session. No account needed.</p>
+              </div>
+              </div>
         </div>
       </aside>
 
       <main className="main-area">
         <header className="topbar">
           <div className="breadcrumb">Workspace <span>/</span> <b>{activeLabel}</b></div>
-          <div className="top-actions"><span className="local-indicator"><i/> LOCAL ANALYSIS</span><button className="icon-button" title="Start over" onClick={reset}><RotateCcw size={17}/></button><div className="top-avatar">TT</div></div>
+          <div className="top-actions">
+          <div className="text-size-controls">
+  <button
+    type="button"
+    title="Decrease text size"
+    onClick={() => setUiScale((size) => Math.max(0.8, +(size - 0.1).toFixed(1)))}
+  >
+    A−
+  </button>
+
+  <button
+    type="button"
+    title="Increase text size"
+    onClick={() => setUiScale((size) => Math.min(1.3, +(size + 0.1).toFixed(1)))}
+  >
+    A+
+  </button>
+</div><span className="local-indicator"><i/> LOCAL ANALYSIS</span><button className="icon-button" title="Start over" onClick={reset}><RotateCcw size={17}/></button></div>
         </header>
 
         <div className="content-wrap">
@@ -108,7 +244,57 @@ function App() {
               <h1>Good work starts<br/><em>with clear requirements.</em></h1>
               <p className="hero-copy">Turn a scattered client request into a brief your team can actually build from. No guesswork. No silent assumptions.</p>
             </div>
-            <div className="hero-stamp"><div className="stamp-icon"><Fingerprint size={23}/></div><div><b>Evidence-led review</b><span>Every finding points back<br/>to the client's words.</span></div><ArrowUpRight size={18}/></div>
+
+<button
+  type="button"
+  className="hero-stamp"
+  onClick={() => setShowEvidence(!showEvidence)}
+  aria-expanded={showEvidence}
+>
+  <div className="stamp-icon">
+    <Fingerprint size={23}/>
+  </div>
+  <div>
+    <b>Evidence-led review</b>
+    <span>
+      Every finding points back
+      <br/>
+      to the client's words.
+    </span>
+  </div>
+  <ArrowUpRight size={18}/>
+</button>
+{showEvidence && (
+  <div className="evidence-popup">
+    <h3>How Evidence-led Review Works</h3>
+    <p>
+      BriefReady checks every project request against the client's
+      original message.
+    </p>
+
+    <div>
+      <strong>Confirmed</strong>
+      <span>Requirements clearly stated by the client.</span>
+    </div>
+
+    <div>
+      <strong>Unclear</strong>
+      <span>Details that need further clarification.</span>
+    </div>
+
+    <div>
+      <strong>Missing</strong>
+      <span>Important information not provided by the client.</span>
+    </div>
+
+    <button
+      type="button"
+      onClick={() => setShowEvidence(false)}
+    >
+      Close
+    </button>
+  </div>
+)}
           </section>
 
           <section className="work-grid">
@@ -153,7 +339,9 @@ function App() {
                   {!showAll && analysis.findings.length > 7 && <button className="view-all" onClick={() => setShowAll(true)}>View all {analysis.findings.length} checklist fields <ArrowRight size={14}/></button>}
                 </div>}
                 {activeTab === "annotated" && <AnnotatedMessage request={request} findings={analysis.findings}/>}
-                {activeTab === "brief" && <div className="brief-editor"><div className="editor-head"><div><FileCheck2 size={16}/><b>Editable project brief</b></div><span>DRAFT · REVIEW BEFORE SENDING</span></div><p className="edit-hint">Click anywhere in the document below to change the wording. Your edits are included when you copy or download it.</p><textarea aria-label="Editable project brief" value={brief} onChange={e => setBrief(e.target.value)} /><div className="editor-actions"><button className="small-outline" onClick={() => copyText(brief, "brief")}>{copied === "brief" ? <Check size={14}/> : <Copy size={14}/>} {copied === "brief" ? "Copied" : "Copy brief"}</button><button className="small-solid" onClick={downloadBrief}><Download size={14}/> Download .txt</button></div></div>}
+                {activeTab === "brief" && <div className="brief-editor"><div className="editor-head"><div><FileCheck2 size={16}/><b>Editable project brief</b></div><span>DRAFT · REVIEW BEFORE SENDING</span></div><p className="edit-hint">Click anywhere in the document below to change the wording. Your edits are included when you copy or download it.</p><textarea aria-label="Editable project brief" value={brief} onChange={e => setBrief(e.target.value)} /><div className="editor-actions"><button className="small-outline" onClick={() => copyText(brief, "brief")}>{copied === "brief" ? <Check size={14}/> : <Copy size={14}/>} {copied === "brief" ? "Copied" : "Copy brief"}</button><button className="small-solid" onClick={downloadBrief}><Download size={14}/> Download .txt</button><button className="small-solid" onClick={downloadBriefPDF}>
+  <FileText size={14}/> Download PDF
+</button></div></div>}
                 {activeTab === "questions" && <div className="questions-view"><div className="question-intro"><div><MessageCircle size={17}/><b>Ready for the client</b></div><p>Prioritised questions based on unresolved checklist items. Review and edit the wording before sending.</p></div><div className="tone-switch"><span>MESSAGE TONE</span><button className={tone === "Friendly" ? "on" : ""} onClick={() => setTone("Friendly")}>Friendly</button><button className={tone === "Formal" ? "on" : ""} onClick={() => setTone("Formal")}>Formal</button></div><ol>{analysis.questions.map((q, i) => <li key={`${i}-${q}`}><span>{String(i + 1).padStart(2, "0")}</span><p>{tone === "Friendly" ? q : formalQuestion(q)}</p></li>)}</ol><button className="small-solid copy-questions" onClick={() => copyText(questionsText, "questions")}>{copied === "questions" ? <Check size={14}/> : <Copy size={14}/>} {copied === "questions" ? "Copied questions" : "Copy question pack"}</button></div>}
                 <div className="result-footnote"><ShieldCheck size={14}/> Confirmed items are matched to the original text. Review all results before sharing.</div>
               </div>}

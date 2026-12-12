@@ -6,8 +6,22 @@ export type Analysis = { projectType: ProjectType; findings: Finding[]; vague: {
 
 const typeSignals: Record<Exclude<ProjectType, "Other">, RegExp[]> = {
   Website: [/\bwebsite\b/i, /\bweb site\b/i, /\blanding page\b/i, /\bwebpage\b/i],
-  App: [/\bmobile app\b/i, /\bapplication\b/i, /\bandroid app\b/i, /\bios app\b/i, /\bweb app\b/i],
-  Design: [/\blogo\b/i, /\bposter\b/i, /\bbrand identity\b/i, /\bgraphic design\b/i, /\bmockup\b/i, /\bui\/ux\b/i],
+App: [
+  /\bmobile app\b/i,
+  /\bapplication\b/i,
+  /\bandroid app\b/i,
+  /\bios app\b/i,
+  /\bweb app\b/i,
+  /\bhospital\b/i,
+  /\bclinic\b/i,
+  /\bdoctor\b/i,
+  /\bpatient\b/i,
+  /\bappointment\b/i,
+  /\bbooking system\b/i,
+  /\bappointment booking\b/i,
+  /\bhealthcare app\b/i,
+  /\bmedical app\b/i
+],   Design: [/\blogo\b/i, /\bposter\b/i, /\bbrand identity\b/i, /\bgraphic design\b/i, /\bmockup\b/i, /\bui\/ux\b/i],
   "Online store": [/\be-commerce\b/i, /\bonline store\b/i, /\bshopify\b/i, /\bwoocommerce\b/i, /\bonline shop\b/i],
   Content: [/\bblog post\b/i, /\barticle\b/i, /\bcopywriting\b/i, /\bnewsletter\b/i, /\bsocial media content\b/i]
 };
@@ -21,12 +35,22 @@ function detectType(text: string): ProjectType {
 }
 
 function findQuote(text: string, field: ChecklistField): string {
+  const matches: string[] = [];
+
   for (const pattern of field.patterns) {
-    const match = text.match(pattern);
-    if (match?.[0]) return match[0].trim();
+    const flags = pattern.flags.includes("g")
+      ? pattern.flags
+      : pattern.flags + "g";
+
+    const globalPattern = new RegExp(pattern.source, flags);
+    const found = text.match(globalPattern);
+
+    if (found) {
+      matches.push(...found.map(item => item.trim()));
+    }
   }
-  return "";
-}
+
+return [...new Map(matches.map(item => [item.toLowerCase(), item.trim()])).values()].join(", ");}
 
 function vagueForQuote(quote: string): { word: string; reason: string } | undefined {
   const lower = quote.toLowerCase();

@@ -13,21 +13,16 @@ export const checklists: Record<ProjectType, ChecklistField[]> = {
     make("design","Visual direction","Design",[String.raw`\b(?:modern|minimal|simple|clean|elegant|bold|playful|professional|premium|colourful|colorful|dark|light)\b`],"Can you share a reference or describe the visual style you have in mind?"),
     make("content","Content responsibility","Content",[String.raw`(?:we will provide|we'll provide|client will provide|i will provide|provide the (?:text|copy|content|images|photos)|content is ready)`],"Who will write and supply the website text and images?"),
     make("deadline","Deadline","Timeline",[String.raw`\b(?:by|before|on)\s+(?:\w+\s+){0,3}(?:20\d{2}|\d{1,2}(?:st|nd|rd|th)?)\b`,String.raw`\b(?:within \d+ (?:days?|weeks?)|in \d+ (?:days?|weeks?))\b`,String.raw`\b(?:next week|next month|tomorrow|today|ASAP|soon|quickly)\b`],"What is the exact launch or delivery date?"),
-    make("budget","Budget","Commercial",[String.raw`(?:budget|₹|rs\.?|inr|\$|usd|€)\s*[\d,]+`,String.raw`[\d,]+\s*(?:rupees|rs\.?|inr|usd|dollars)`],"What budget range have you allocated?"),
-    make("hosting","Domain and hosting","Technical",[String.raw`\b(?:hosting|domain|server|deployment|deploy|vercel|netlify)\b`],"Do you already have a domain and hosting, or should these be arranged?"),
+make("budget","Budget","Commercial",[String.raw`(?:budget\s*(?:is|of|:)?\s*(?:₹|rs\.?|inr|\$|usd|€)?\s*\d[\d,]*(?:\.\d{1,2})?|(?:₹|rs\.?|inr|\$|usd|€)\s*\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s*(?:rupees|rs\.?|inr|usd|dollars|euros))`],"What budget range have you allocated?"),    make("hosting","Domain and hosting","Technical",[String.raw`\b(?:hosting|domain|server|deployment|deploy|vercel|netlify)\b`],"Do you already have a domain and hosting, or should these be arranged?"),
     make("revisions","Revision expectations","Delivery",[String.raw`\b\d+\s+revisions?\b|\b(?:unlimited|two|three)\s+revisions?\b`],"How many revision rounds should be included?"),
     make("approval","Acceptance criteria","Delivery",[String.raw`\b(?:approved|sign.?off|acceptance criteria|definition of done|launch when|go live when)\b`],"What will make the website complete and approved?")
   ],
   App: [
-    make("deliverable","Application platform","Scope",[String.raw`\b(?:app|application|mobile app|web app|android|ios|iOS)\b`],"Should this be a web, Android, iOS or cross-platform application?"),
-    make("users","Target users","Users",[String.raw`\b(?:students|customers|users|employees|admins|teachers|patients|vendors|freelancers|parents)\b`],"Who will use the application?"),
-    make("features","Core features","Functionality",[String.raw`\b(?:login|sign.?up|dashboard|booking|payment|notification|chat|search|upload|tracking|report|profile|cart)\b`],"Which features are essential for the first version?"),
-    make("platform","Target platform","Technical",[String.raw`\b(?:android|ios|web|browser|desktop|cross.?platform)\b`],"Which platforms and devices must be supported?"),
+    make("deliverable","Application type","Scope",[String.raw`\b(?:mobile app|web app|android app|ios app|cross.?platform app)\b`],"Is this a mobile, web or cross-platform application?"),     make("users","Target users","Users",[String.raw`\b(?:students|customers|employees|admins|administrators|teachers|patients|doctors|vendors|freelancers|parents|staff|clients)\b`],"Who will use the application?"),make("features","Core features","Functionality",[String.raw`\b(?:login|sign.?up|register|registration|dashboard|booking|book appointments?|appointment reminders?|reminders?|notifications?|view available doctors|available doctors|doctor availability|manage schedules|schedule management|manage users|manage appointments|admin|payment|chat|search|upload|tracking|report|profile|cart)\b`],"Which features are essential for the first version?"),    make("platform","Target platform","Technical",[String.raw`\b(?:android|ios|web|browser|desktop|cross.?platform)\b`],"Which platforms and devices must be supported?"),
     make("design","Visual direction","Design",[String.raw`\b(?:modern|minimal|simple|clean|elegant|bold|professional|premium)\b`],"Do you have design references or brand guidelines?"),
     make("content","Content responsibility","Content",[String.raw`(?:we will provide|we'll provide|client will provide|i will provide|provide the content|content is ready)`],"Who will provide the text, images and other content?"),
     make("deadline","Deadline","Timeline",[String.raw`\b(?:by|before|on)\s+(?:\w+\s+){0,3}(?:20\d{2}|\d{1,2}(?:st|nd|rd|th)?)\b`,String.raw`\b(?:within \d+ (?:days?|weeks?)|next week|next month|ASAP|soon|quickly)\b`],"What is the exact target date?"),
-    make("budget","Budget","Commercial",[String.raw`(?:budget|₹|rs\.?|inr|\$|usd)\s*[\d,]+`],"What budget is available for development?"),
-    make("integrations","External integrations","Technical",[String.raw`\b(?:api|payment gateway|maps|google login|whatsapp|third.party|integration)\b`],"Are any third-party services or integrations required?"),
+make("budget","Budget","Commercial",[String.raw`(?:budget\s*(?:is|of|:)?\s*(?:₹|rs\.?|inr|\$|usd|€)?\s*\d[\d,]*(?:\.\d{1,2})?|(?:₹|rs\.?|inr|\$|usd|€)\s*\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s*(?:rupees|rs\.?|inr|usd|dollars|euros))`],"What budget is available for development?"),    make("integrations","External integrations","Technical",[String.raw`\b(?:api|payment gateway|maps|google login|whatsapp|third.party|integration)\b`],"Are any third-party services or integrations required?"),
     make("approval","Acceptance criteria","Delivery",[String.raw`\b(?:acceptance criteria|definition of done|approved|sign.?off)\b`],"What should be true for the app to be considered complete?")
   ],
   Design: [
@@ -38,8 +33,7 @@ export const checklists: Record<ProjectType, ChecklistField[]> = {
     make("content","Content responsibility","Content",[String.raw`(?:we will provide|we'll provide|client will provide|i will provide|provide the text|content is ready)`],"Who supplies the copy, images and other assets?"),
     make("formats","Output formats","Delivery",[String.raw`\b(?:png|jpg|jpeg|svg|pdf|figma|source file|editable file)\b`],"Which file formats and editable source files do you need?"),
     make("deadline","Deadline","Timeline",[String.raw`\b(?:by|before|on)\s+(?:\w+\s+){0,3}(?:20\d{2}|\d{1,2}(?:st|nd|rd|th)?)\b`,String.raw`\b(?:next week|next month|ASAP|soon|quickly)\b`],"What is the exact delivery date?"),
-    make("budget","Budget","Commercial",[String.raw`(?:budget|₹|rs\.?|inr|\$|usd)\s*[\d,]+`],"What is the budget range?"),
-    make("revisions","Revision expectations","Delivery",[String.raw`\b\d+\s+revisions?\b|\b(?:unlimited|two|three)\s+revisions?\b`],"How many revision rounds are included?")
+make("budget","Budget","Commercial",[String.raw`(?:budget\s*(?:is|of|:)?\s*(?:₹|rs\.?|inr|\$|usd|€)?\s*\d[\d,]*(?:\.\d{1,2})?|(?:₹|rs\.?|inr|\$|usd|€)\s*\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s*(?:rupees|rs\.?|inr|usd|dollars|euros))`],"What is the budget range?"),    make("revisions","Revision expectations","Delivery",[String.raw`\b\d+\s+revisions?\b|\b(?:unlimited|two|three)\s+revisions?\b`],"How many revision rounds are included?")
   ],
   "Online store": [
     make("deliverable","Store platform","Scope",[String.raw`\b(?:online store|e.?commerce|shop|store|website)\b`],"Is this a new online store or an addition to an existing one?"),
@@ -49,8 +43,7 @@ export const checklists: Record<ProjectType, ChecklistField[]> = {
     make("features","Store features","Functionality",[String.raw`\b(?:cart|wishlist|coupon|discount|search|filter|tracking|reviews|returns)\b`],"Which shopping and account features are essential?"),
     make("content","Content responsibility","Content",[String.raw`(?:we will provide|we'll provide|client will provide|i will provide|product photos|product descriptions)`],"Who will provide product photos, descriptions and prices?"),
     make("deadline","Deadline","Timeline",[String.raw`\b(?:by|before|on)\s+(?:\w+\s+){0,3}(?:20\d{2}|\d{1,2}(?:st|nd|rd|th)?)\b`,String.raw`\b(?:next week|next month|ASAP|soon|quickly)\b`],"What is the exact launch date?"),
-    make("budget","Budget","Commercial",[String.raw`(?:budget|₹|rs\.?|inr|\$|usd)\s*[\d,]+`],"What is the project budget?"),
-    make("platform","Store platform","Technical",[String.raw`\b(?:shopify|woocommerce|wordpress|custom build)\b`],"Do you have a preferred e-commerce platform?")
+make("budget","Budget","Commercial",[String.raw`(?:budget\s*(?:is|of|:)?\s*(?:₹|rs\.?|inr|\$|usd|€)?\s*\d[\d,]*(?:\.\d{1,2})?|(?:₹|rs\.?|inr|\$|usd|€)\s*\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s*(?:rupees|rs\.?|inr|usd|dollars|euros))`],"What is the project budget?"),    make("platform","Store platform","Technical",[String.raw`\b(?:shopify|woocommerce|wordpress|custom build)\b`],"Do you have a preferred e-commerce platform?")
   ],
   Content: [
     make("deliverable","Content deliverable","Scope",[String.raw`\b(?:blog|article|copywriting|social media|newsletter|script|content|caption|website copy)\b`],"What content formats do you need?"),
@@ -60,17 +53,15 @@ export const checklists: Record<ProjectType, ChecklistField[]> = {
     make("platform","Publishing platform","Distribution",[String.raw`\b(?:instagram|linkedin|website|blog|youtube|facebook|email|newsletter)\b`],"Where will this content be published?"),
     make("content","Source material","Inputs",[String.raw`\b(?:research|source material|references|brief|interview|notes|outline)\b`],"Will you provide source material, references or subject-matter input?"),
     make("deadline","Deadline","Timeline",[String.raw`\b(?:by|before|on)\s+(?:\w+\s+){0,3}(?:20\d{2}|\d{1,2}(?:st|nd|rd|th)?)\b`,String.raw`\b(?:next week|next month|ASAP|soon|quickly)\b`],"When is the first draft and final delivery due?"),
-    make("budget","Budget","Commercial",[String.raw`(?:budget|₹|rs\.?|inr|\$|usd)\s*[\d,]+`],"What is the budget?")
-  ],
+make("budget","Budget","Commercial",[String.raw`(?:budget\s*(?:is|of|:)?\s*(?:₹|rs\.?|inr|\$|usd|€)?\s*\d[\d,]*(?:\.\d{1,2})?|(?:₹|rs\.?|inr|\$|usd|€)\s*\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s*(?:rupees|rs\.?|inr|usd|dollars|euros))`],"What is the budget?")  ],
   Other: [
     make("deliverable","Main deliverable","Scope",[String.raw`\b(?:build|create|design|develop|prepare|make|deliver|produce)\b`],"What exact output or deliverable do you expect?"),
     make("features","Requirements or components","Scope",[String.raw`\b(?:include|must have|need|requires|with)\b`],"What must the deliverable include?"),
     make("audience","Intended users","Audience",[String.raw`\b(?:customers|students|employees|users|team|clients|public)\b`],"Who will use or receive the deliverable?"),
     make("content","Inputs and responsibility","Inputs",[String.raw`\b(?:we will provide|we'll provide|client will provide|i will provide|materials|content|assets)\b`],"Which inputs will you provide, and which should the team create?"),
     make("deadline","Deadline","Timeline",[String.raw`\b(?:by|before|on)\s+(?:\w+\s+){0,3}(?:20\d{2}|\d{1,2}(?:st|nd|rd|th)?)\b`,String.raw`\b(?:next week|next month|ASAP|soon|quickly)\b`],"What is the exact deadline?"),
-    make("budget","Budget","Commercial",[String.raw`(?:budget|₹|rs\.?|inr|\$|usd)\s*[\d,]+`],"What budget range is available?"),
-    make("approval","Acceptance criteria","Delivery",[String.raw`\b(?:acceptance criteria|definition of done|approved|sign.?off)\b`],"How will you decide that the work is complete?")
-  ]
+    make("budget","Budget","Commercial",[String.raw`(?:budget\s*(?:is|of|:)?\s*(?:₹|rs\.?|inr|\$|usd|€)?\s*\d[\d,]*(?:\.\d{1,2})?|(?:₹|rs\.?|inr|\$|usd|€)\s*\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s*(?:rupees|rs\.?|inr|usd|dollars|euros))`],"What budget range is available?"),
+    make("approval","Acceptance criteria","Delivery",[String.raw`\b(?:acceptance criteria|definition of done|approved|sign.?off)\b`],"How will you decide that the work is complete?"),  ]
 };
 
 export const vagueTerms = [

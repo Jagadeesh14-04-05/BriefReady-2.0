@@ -172,8 +172,12 @@ let y = 40;
     y += 6;
   });
 
-  doc.save("briefready-project-brief.pdf");
-}
+const fileName = (projectName.trim() || suggestedProjectName)
+  .replace(/[<>:"/\\|?*\x00-\x1F]/g, "")
+  .trim()
+  .replace(/\s+/g, "-");
+
+doc.save(`${fileName || "Project-Brief"}.pdf`);}
 
 
   function reset() {

@@ -2,8 +2,7 @@ import { useState } from "react";
 import { jsPDF } from "jspdf";
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown,
-  Copy, Download, FileCheck2, FileText, Fingerprint, Lightbulb, MessageCircle,
-  RotateCcw, ScanSearch, ShieldCheck, WandSparkles
+Copy, FileCheck2, FileText, Fingerprint, Lightbulb, MessageCircle,  RotateCcw, ScanSearch, ShieldCheck, WandSparkles
 } from "lucide-react";
 import { analyzeRequest, createBrief, type Analysis, type Finding, type Status } from "./engine/analyze";
 import { checklists, type ProjectType } from "./data/checklists";
@@ -31,6 +30,7 @@ function App() {
   const [tone, setTone] = useState<"Friendly" | "Formal">("Friendly");
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [brief, setBrief] = useState("");
+  const [projectName, setProjectName] = useState("");
   const [copied, setCopied] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [showEvidence, setShowEvidence] = useState(false);
@@ -64,15 +64,7 @@ function App() {
     }
   }
 
-  function downloadBrief() {
-    const blob = new Blob([brief], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "briefready-project-brief.txt";
-    anchor.click();
-    URL.revokeObjectURL(url);
-  }
+  
 
 async function downloadBriefPDF() {  const doc = new jsPDF({
     orientation: "portrait",
@@ -108,7 +100,7 @@ const matchingExample = examples.find(
   (example) => example.text === request
 );
 
-const projectName =
+const suggestedProjectName =
   matchingExample?.label ||
   (() => {
     const text = request.toLowerCase();
@@ -164,8 +156,7 @@ doc.text("BRIEFREADY - PROJECT BRIEF", margin, 20);
 
 doc.setFont("NotoSans", "bold");
 doc.setFontSize(12);
-doc.text(`PROJECT NAME: ${projectName}`, margin, 28);
-
+doc.text(`PROJECT NAME: ${projectName.trim() || suggestedProjectName}`, margin, 28);
 doc.setFont("NotoSans", "normal");
 doc.setFontSize(10);
 
@@ -339,7 +330,17 @@ let y = 40;
                   {!showAll && analysis.findings.length > 7 && <button className="view-all" onClick={() => setShowAll(true)}>View all {analysis.findings.length} checklist fields <ArrowRight size={14}/></button>}
                 </div>}
                 {activeTab === "annotated" && <AnnotatedMessage request={request} findings={analysis.findings}/>}
-                {activeTab === "brief" && <div className="brief-editor"><div className="editor-head"><div><FileCheck2 size={16}/><b>Editable project brief</b></div><span>DRAFT · REVIEW BEFORE SENDING</span></div><p className="edit-hint">Click anywhere in the document below to change the wording. Your edits are included when you copy or download it.</p><textarea aria-label="Editable project brief" value={brief} onChange={e => setBrief(e.target.value)} /><div className="editor-actions"><button className="small-outline" onClick={() => copyText(brief, "brief")}>{copied === "brief" ? <Check size={14}/> : <Copy size={14}/>} {copied === "brief" ? "Copied" : "Copy brief"}</button><button className="small-solid" onClick={downloadBrief}><Download size={14}/> Download .txt</button><button className="small-solid" onClick={downloadBriefPDF}>
+                {activeTab === "brief" && <div className="brief-editor">
+                  <div className="project-name-field">
+  <label htmlFor="project-name">PROJECT NAME</label>
+  <input
+    id="project-name"
+    type="text"
+    value={projectName}
+    onChange={(e) => setProjectName(e.target.value)}
+    placeholder="Enter your project name"
+  />
+</div><div className="editor-head"><div><FileCheck2 size={16}/><b>Editable project brief</b></div><span>DRAFT · REVIEW BEFORE SENDING</span></div><p className="edit-hint">Click anywhere in the document below to change the wording. Your edits are included when you copy or download it.</p><textarea aria-label="Editable project brief" value={brief} onChange={e => setBrief(e.target.value)} /><div className="editor-actions"><button className="small-outline" onClick={() => copyText(brief, "brief")}>{copied === "brief" ? <Check size={14}/> : <Copy size={14}/>} {copied === "brief" ? "Copied" : "Copy brief"}</button><button className="small-solid" onClick={downloadBriefPDF}>
   <FileText size={14}/> Download PDF
 </button></div></div>}
                 {activeTab === "questions" && <div className="questions-view"><div className="question-intro"><div><MessageCircle size={17}/><b>Ready for the client</b></div><p>Prioritised questions based on unresolved checklist items. Review and edit the wording before sending.</p></div><div className="tone-switch"><span>MESSAGE TONE</span><button className={tone === "Friendly" ? "on" : ""} onClick={() => setTone("Friendly")}>Friendly</button><button className={tone === "Formal" ? "on" : ""} onClick={() => setTone("Formal")}>Formal</button></div><ol>{analysis.questions.map((q, i) => <li key={`${i}-${q}`}><span>{String(i + 1).padStart(2, "0")}</span><p>{tone === "Friendly" ? q : formalQuestion(q)}</p></li>)}</ol><button className="small-solid copy-questions" onClick={() => copyText(questionsText, "questions")}>{copied === "questions" ? <Check size={14}/> : <Copy size={14}/>} {copied === "questions" ? "Copied questions" : "Copy question pack"}</button></div>}

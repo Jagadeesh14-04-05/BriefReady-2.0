@@ -183,3 +183,39 @@ button:disabled {
 .evidence-popup button:hover {
   background: #5635C5;
 }
+.project-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.project-name-field label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #77718f;
+}
+
+.project-name-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #ded9f2;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #292542;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.project-name-field input:focus {
+  border-color: #7651e8;
+  box-shadow: 0 0 0 3px rgba(118, 81, 232, 0.12);
+}
+
+.project-name-field input::placeholder {
+  color: #aaa5b8;
+}

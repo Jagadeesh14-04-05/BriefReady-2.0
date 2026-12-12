@@ -1,0 +1,202 @@
+import { useState } from "react";
+import {
+  ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown,
+  Copy, Download, FileCheck2, FileText, Fingerprint, Lightbulb, MessageCircle,
+  RotateCcw, ScanSearch, ShieldCheck, WandSparkles
+} from "lucide-react";
+import { analyzeRequest, createBrief, type Analysis, type Finding, type Status } from "./engine/analyze";
+import { checklists, type ProjectType } from "./data/checklists";
+
+const examples = [
+  { label: "Bakery website", type: "Website" as ProjectType, text: "We need a modern website for our bakery with five pages: Home, About, Menu, Gallery and Contact. Our team will provide the images. Please include a contact form. We need it quickly, ideally next month. Budget is flexible." },
+  { label: "Student app", type: "App" as ProjectType, text: "Build an Android app for college students. It should have login, attendance tracking, notifications and a dashboard. Make it simple and user-friendly. We want it by 30 March 2027." },
+  { label: "Brand identity", type: "Design" as ProjectType, text: "Create a modern brand identity for a small organic skincare business. We need a logo, packaging design and three Instagram post designs. Deliver the final files in PNG, SVG and PDF." },
+  { label: "Online store", type: "Online store" as ProjectType, text: "We want an online store for 80 products. Customers should be able to search, add items to a cart and pay through UPI or cards. We will provide product photos and descriptions." },
+  { label: "Complete website brief", type: "Website" as ProjectType, text: "We need a website for our photography studio with five pages: Home, About, Services, Gallery and Contact. Include a contact form and an image gallery. Use a bold visual style with a black-and-white colour palette. We will provide all text and images. Deliver the website by 15 January 2027. The budget is ₹50,000. We already have a domain and hosting. Include 2 revisions. The acceptance criteria are: all five pages must work on desktop and mobile, the contact form must send submissions to our studio email, and all gallery images must load correctly." }
+];
+
+const statusClass: Record<Status, string> = { Confirmed: "confirmed", Unclear: "unclear", Missing: "missing" };
+type Tab = "overview" | "annotated" | "brief" | "questions";
+
+function formalQuestion(question: string) {
+  return `Could you please clarify: ${question}`;
+}
+
+function App() {
+  const [request, setRequest] = useState("");
+  const [selectedType, setSelectedType] = useState<ProjectType | "Auto">("Auto");
+  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [tone, setTone] = useState<"Friendly" | "Formal">("Friendly");
+  const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const [brief, setBrief] = useState("");
+  const [copied, setCopied] = useState("");
+  const [showAll, setShowAll] = useState(false);
+
+  const activeLabel = activeTab === "brief" ? "Brief builder" : activeTab === "questions" ? "Client questions" : "Request review";
+  const confirmedPercent = analysis?.clarity ?? 0;
+
+  function runAnalysis() {
+    if (request.trim().length < 12) return;
+    const result = analyzeRequest(request, selectedType === "Auto" ? undefined : selectedType);
+    setAnalysis(result);
+    setBrief(createBrief(result));
+    setActiveTab("overview");
+    setShowAll(false);
+  }
+
+  function loadExample(example: typeof examples[number]) {
+    setRequest(example.text);
+    setSelectedType(example.type);
+    setAnalysis(null);
+    setActiveTab("overview");
+  }
+
+  async function copyText(value: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(label);
+      window.setTimeout(() => setCopied(""), 1800);
+    } catch {
+      setCopied("manual");
+    }
+  }
+
+  function downloadBrief() {
+    const blob = new Blob([brief], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "briefready-project-brief.txt";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function reset() {
+    setAnalysis(null); setRequest(""); setBrief(""); setSelectedType("Auto"); setActiveTab("overview"); setShowAll(false);
+  }
+
+  const questionsText = analysis?.questions.map((q, i) => `${i + 1}. ${tone === "Friendly" ? q : formalQuestion(q)}`).join("\n") ?? "";
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand-lockup">
+          <div className="brand-mark"><span/><span/><span/></div>
+          <div><div className="brand-name">brief<span>ready</span><sup>®</sup></div><div className="brand-tag">THE CLARITY WORKSPACE</div></div>
+        </div>
+        <div className="side-rule" />
+        <div className="workspace-label">WORKSPACE</div>
+        <button className={`side-link ${activeTab === "overview" || activeTab === "annotated" ? "active" : ""}`} onClick={() => setActiveTab("overview")}><ScanSearch size={17}/> Request review <span className="side-dot"/></button>
+        <button className={`side-link ${activeTab === "brief" ? "active" : ""}`} onClick={() => setActiveTab("brief")}><FileText size={17}/> Brief builder</button>
+        <button className={`side-link ${activeTab === "questions" ? "active" : ""}`} onClick={() => setActiveTab("questions")}><MessageCircle size={17}/> Client questions</button>
+        <div className="side-bottom">
+          <div className="privacy-card"><ShieldCheck size={18}/><div><strong>Private by design</strong><p>Your request stays in this browser session. No account needed.</p></div></div>
+          <div className="profile-row"><div className="avatar">TT</div><div><strong>Think Together</strong><small>Project workspace</small></div><ChevronDown size={15}/></div>
+        </div>
+      </aside>
+
+      <main className="main-area">
+        <header className="topbar">
+          <div className="breadcrumb">Workspace <span>/</span> <b>{activeLabel}</b></div>
+          <div className="top-actions"><span className="local-indicator"><i/> LOCAL ANALYSIS</span><button className="icon-button" title="Start over" onClick={reset}><RotateCcw size={17}/></button><div className="top-avatar">TT</div></div>
+        </header>
+
+        <div className="content-wrap">
+          <section className="hero-row">
+            <div>
+              <div className="eyebrow"><span className="eyebrow-line"/> CLARITY BEFORE COMMITMENT</div>
+              <h1>Good work starts<br/><em>with clear requirements.</em></h1>
+              <p className="hero-copy">Turn a scattered client request into a brief your team can actually build from. No guesswork. No silent assumptions.</p>
+            </div>
+            <div className="hero-stamp"><div className="stamp-icon"><Fingerprint size={23}/></div><div><b>Evidence-led review</b><span>Every finding points back<br/>to the client's words.</span></div><ArrowUpRight size={18}/></div>
+          </section>
+
+          <section className="work-grid">
+            <div className="input-panel panel">
+              <div className="panel-heading"><div><span className="step-index">01</span><div><h2>Bring in the request</h2><p>Start with the message exactly as you received it.</p></div></div><span className="optional-tag">INPUT</span></div>
+              <div className="field-label"><span>CLIENT MESSAGE</span><span className="char-count">{request.length} / 5,000</span></div>
+              <textarea maxLength={5000} value={request} onChange={e => setRequest(e.target.value)} placeholder={'Paste an email, chat message or project note here...\n\nExample: “We need a website for our new studio...”'} />
+              <div className="input-meta"><span><ShieldCheck size={14}/> Your text is not uploaded</span><span>{request.trim().split(/\s+/).filter(Boolean).length} words</span></div>
+              <div className="input-options">
+                <label htmlFor="project-type">PROJECT TYPE</label>
+                <select id="project-type" value={selectedType} onChange={e => setSelectedType(e.target.value as ProjectType | "Auto")}>
+                  <option value="Auto">Auto-detect project type</option>
+                  {Object.keys(checklists).map(type => <option key={type} value={type}>{type}</option>)}
+                </select>
+              </div>
+              <div className="example-head"><span>NEED A STARTING POINT?</span><span>TRY A SAMPLE <ArrowDownRight size={13}/></span></div>
+              <div className="example-chips">{examples.map(example => <button key={example.label} onClick={() => loadExample(example)}>{example.label}<ArrowUpRight size={12}/></button>)}</div>
+              <button className="analyze-button" onClick={runAnalysis} disabled={request.trim().length < 12}><span><WandSparkles size={17}/></span> Analyse this request <ArrowRight size={17}/></button>
+              <div className="button-note"><span/> Runs locally · No API key required</div>
+            </div>
+
+            <div className={`results-panel panel ${analysis ? "has-results" : ""}`}>
+              {!analysis ? <div className="empty-state">
+                <div className="orbit-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit-core"><ScanSearch size={30}/></div><span className="orbit-node node-a"/><span className="orbit-node node-b"/><span className="orbit-node node-c"/></div>
+                <div className="empty-kicker">YOUR REVIEW WILL APPEAR HERE</div>
+                <h2>Make the unknown<br/><em>visible.</em></h2>
+                <p>Analyse a request to see what is stated, what is fuzzy and what still needs a decision.</p>
+                <div className="empty-legend"><span><i className="legend-green"/> Confirmed</span><span><i className="legend-amber"/> Unclear</span><span><i className="legend-red"/> Missing</span></div>
+                <div className="empty-foot"><Lightbulb size={15}/> A good brief doesn't fill gaps. It makes them impossible to miss.</div>
+              </div> : <div className="result-content">
+                <div className="result-title-row"><div><div className="result-kicker"><span className="live-dot"/> REVIEW COMPLETE</div><h2>Here's what we <em>know.</em></h2><p>Detected as <b>{analysis.projectType}</b> · {analysis.findings.length} checklist points reviewed</p></div><button className="small-outline" onClick={reset}><RotateCcw size={14}/> New review</button></div>
+                <div className="score-strip"><div className="score-main"><div className="score-number">{confirmedPercent}<small>%</small></div><div><b>Clarity score</b><span>Share of checklist fields confirmed</span></div></div><div className="score-breakdown"><div><i className="legend-green"/><b>{analysis.confirmed}</b><span>Confirmed</span></div><div><i className="legend-amber"/><b>{analysis.unclear}</b><span>Unclear</span></div><div><i className="legend-red"/><b>{analysis.missing}</b><span>Missing</span></div></div></div>
+                <div className="tabs">
+                  <button className={activeTab === "overview" ? "selected" : ""} onClick={() => setActiveTab("overview")}>Review <span>{analysis.findings.length}</span></button>
+                  <button className={activeTab === "annotated" ? "selected" : ""} onClick={() => setActiveTab("annotated")}>Message map</button>
+                  <button className={activeTab === "brief" ? "selected" : ""} onClick={() => setActiveTab("brief")}>Draft brief</button>
+                  <button className={activeTab === "questions" ? "selected" : ""} onClick={() => setActiveTab("questions")}>Questions <span>{analysis.questions.length}</span></button>
+                </div>
+                {activeTab === "overview" && <div className="findings-list">
+                  <div className="findings-toolbar"><span>REQUIREMENT MAP</span><button onClick={() => setShowAll(!showAll)}>{showAll ? "Show priority only" : "Show all fields"} <ChevronDown size={13}/></button></div>
+                  {(showAll ? analysis.findings : analysis.findings.slice(0, 7)).map((finding, index) => <FindingCard key={finding.id} finding={finding} index={index}/>)}
+                  {!showAll && analysis.findings.length > 7 && <button className="view-all" onClick={() => setShowAll(true)}>View all {analysis.findings.length} checklist fields <ArrowRight size={14}/></button>}
+                </div>}
+                {activeTab === "annotated" && <AnnotatedMessage request={request} findings={analysis.findings}/>}
+                {activeTab === "brief" && <div className="brief-editor"><div className="editor-head"><div><FileCheck2 size={16}/><b>Editable project brief</b></div><span>DRAFT · REVIEW BEFORE SENDING</span></div><p className="edit-hint">Click anywhere in the document below to change the wording. Your edits are included when you copy or download it.</p><textarea aria-label="Editable project brief" value={brief} onChange={e => setBrief(e.target.value)} /><div className="editor-actions"><button className="small-outline" onClick={() => copyText(brief, "brief")}>{copied === "brief" ? <Check size={14}/> : <Copy size={14}/>} {copied === "brief" ? "Copied" : "Copy brief"}</button><button className="small-solid" onClick={downloadBrief}><Download size={14}/> Download .txt</button></div></div>}
+                {activeTab === "questions" && <div className="questions-view"><div className="question-intro"><div><MessageCircle size={17}/><b>Ready for the client</b></div><p>Prioritised questions based on unresolved checklist items. Review and edit the wording before sending.</p></div><div className="tone-switch"><span>MESSAGE TONE</span><button className={tone === "Friendly" ? "on" : ""} onClick={() => setTone("Friendly")}>Friendly</button><button className={tone === "Formal" ? "on" : ""} onClick={() => setTone("Formal")}>Formal</button></div><ol>{analysis.questions.map((q, i) => <li key={`${i}-${q}`}><span>{String(i + 1).padStart(2, "0")}</span><p>{tone === "Friendly" ? q : formalQuestion(q)}</p></li>)}</ol><button className="small-solid copy-questions" onClick={() => copyText(questionsText, "questions")}>{copied === "questions" ? <Check size={14}/> : <Copy size={14}/>} {copied === "questions" ? "Copied questions" : "Copy question pack"}</button></div>}
+                <div className="result-footnote"><ShieldCheck size={14}/> Confirmed items are matched to the original text. Review all results before sharing.</div>
+              </div>}
+            </div>
+          </section>
+
+          <section className="bottom-strip">
+            <div className="bottom-note"><div className="bottom-icon"><BookOpen size={17}/></div><div><b>Built to ask, not assume.</b><span>BriefReady keeps client decisions separate from suggestions.</span></div></div>
+            <div className="bottom-stats"><div><strong>06</strong><span>Project types</span></div><div><strong>03</strong><span>Clarity states</span></div><div><strong>00</strong><span>Assumptions added</span></div></div>
+          </section>
+          <footer><span>BRIEFREADY <i>©</i> 2026 · THINK TOGETHER</span><span>READ THE REQUEST. SEE THE GAPS. ASK THE RIGHT QUESTIONS.</span></footer>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function FindingCard({ finding, index }: { finding: Finding; index: number }) {
+  return <div className={`finding-card ${statusClass[finding.status]}`}>
+    <div className="finding-marker">{String(index + 1).padStart(2, "0")}</div>
+    <div className="finding-main"><div className="finding-head"><b>{finding.label}</b><span className={`status-pill ${statusClass[finding.status]}`}>{finding.status}</span></div>
+      {finding.quote ? <div className="quote-line">“{finding.quote}”</div> : <div className="no-quote">No matching detail found in the request</div>}
+      <p>{finding.reason}</p>
+    </div>
+  </div>;
+}
+
+function AnnotatedMessage({ request, findings }: { request: string; findings: Finding[] }) {
+  const marks = findings.flatMap(f => {
+    if (!f.quote) return [];
+    const start = request.toLowerCase().indexOf(f.quote.toLowerCase());
+    return start < 0 ? [] : [{ start, end: start + f.quote.length, status: f.status, label: f.label }];
+  }).sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+  const segments: { text: string; status?: Status; label?: string }[] = [];
+  let cursor = 0;
+  for (const mark of marks) {
+    if (mark.start < cursor) continue;
+    if (mark.start > cursor) segments.push({ text: request.slice(cursor, mark.start) });
+    segments.push({ text: request.slice(mark.start, mark.end), status: mark.status, label: mark.label });
+    cursor = mark.end;
+  }
+  if (cursor < request.length) segments.push({ text: request.slice(cursor) });
+  return <div className="annotated-view"><div className="annotation-head"><div><Fingerprint size={17}/><b>Original message, annotated</b></div><span>HIGHLIGHTS COME FROM MATCHED WORDING</span></div><div className="annotation-legend"><span><i className="legend-green"/> Confirmed</span><span><i className="legend-amber"/> Unclear</span><span><i className="legend-red"/> Missing details appear in the review</span></div><div className="annotated-text">{segments.map((segment, i) => segment.status ? <mark key={i} className={`mark-${statusClass[segment.status]}`} title={`${segment.label}: ${segment.status}`}>{segment.text}</mark> : <span key={i}>{segment.text}</span>)}</div><p className="annotation-note">A missing item has no matching phrase to highlight. Open the Review tab to see those gaps and why they matter.</p></div>;
+}
+
+export default App;

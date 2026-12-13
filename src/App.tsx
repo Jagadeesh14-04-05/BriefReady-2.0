@@ -148,29 +148,70 @@ const suggestedProjectName =
 
     return match?.name || `${analysis?.projectType || "Project"} Project`;
   })();
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
-doc.setFont("NotoSans", "bold");
-doc.setFontSize(16);
-doc.text("BRIEFREADY - PROJECT BRIEF", margin, 20);
+ // Royal Indigo PDF Header
+doc.setFillColor(67, 56, 120);
+doc.rect(margin - 2, 10, maxWidth + 4, 25, "F");
 
-doc.setFont("NotoSans", "bold");
-doc.setFontSize(12);
-doc.text(`PROJECT NAME: ${projectName.trim() || suggestedProjectName}`, margin, 28);
+// Main heading
+doc.setFont("NotoSans", "normal");
+doc.setFontSize(15);
+doc.setTextColor(255, 255, 255);
+doc.text("BRIEFREADY - PROJECT BRIEF", margin, 19);
+
+// Project name
+doc.setFontSize(10);
+doc.setTextColor(218, 211, 248);
+doc.text(
+  `PROJECT NAME: ${projectName.trim() || suggestedProjectName}`,
+  margin,
+  28
+);
+
+// Reset body text colour
 doc.setFont("NotoSans", "normal");
 doc.setFontSize(10);
+doc.setTextColor(48, 45, 61);
 
-  const lines = doc.splitTextToSize(brief, maxWidth);
+  // Royal Indigo section styling
+const lines = doc.splitTextToSize(brief, maxWidth);
 let y = 40;
-  lines.forEach((line: string) => {
-    if (y > pageHeight - margin) {
-      doc.addPage();
-      y = margin;
-    }
 
+lines.forEach((line: string) => {
+  if (y > pageHeight - margin) {
+    doc.addPage();
+    y = margin;
+  }
+
+  const heading = line.trim().toUpperCase();
+
+  const isSectionHeading =
+    ["OVERVIEW", "CONFIRMED REQUIREMENTS", "PENDING DECISIONS", "NEXT STEP"].includes(heading) ||
+    /^PROJECT BRIEF\s*[—-]/.test(heading);
+
+  if (line.trim() === "") {
+    y += 3;
+    return;
+  }
+
+  if (isSectionHeading) {
+    doc.setFillColor(238, 234, 249);
+    doc.rect(margin - 1, y - 4.5, maxWidth + 2, 7, "F");
+
+    doc.setFont("NotoSans", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(67, 56, 120);
     doc.text(line, margin, y);
+
+    y += 8;
+  } else {
+    doc.setFont("NotoSans", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(48, 45, 61);
+    doc.text(line, margin, y);
+
     y += 6;
-  });
+  }
+});
 
 const fileName = (projectName.trim() || suggestedProjectName)
   .replace(/[<>:"/\\|?*\x00-\x1F]/g, "")

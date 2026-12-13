@@ -14,7 +14,8 @@ BriefReady turns an informal project request into an evidence-based draft brief.
 - Generate an editable brief using matched confirmed details; unresolved fields remain marked To be confirmed.
 - Generate up to seven prioritised client questions.
 - Switch between friendly and formal question wording.
-- Copy the question pack or brief, or download the brief as a text file.
+* Copy the question pack or brief, or download the project brief as a PDF file.
+* Enter a custom project name, which is used as the downloaded PDF filename.
 - Responsive desktop and mobile interface.
 
 ## Technology
@@ -22,9 +23,11 @@ BriefReady turns an informal project request into an evidence-based draft brief.
 - React + TypeScript
 - Vite
 - Tailwind CSS utilities and a dedicated responsive CSS design system
-- Lucide React icons
-- Browser-side rules engine and checklist data
-- Vitest for automated engine tests
+* Lucide React icons
+* jsPDF for downloadable PDF generation
+* Embedded Noto Sans font for Indian rupee (₹) symbol support in PDFs
+* Browser-side rules engine and checklist data
+* Vitest for automated engine tests
 
 ## Run locally
 
@@ -71,7 +74,7 @@ npm test
 React interface
   ├── Client request input and project-type selector
   ├── Requirement review cards and annotated original message
-  ├── Editable brief, question pack and exports
+  ├── Editable project brief, custom project name, question pack and PDF export
   └── Local React state
        |
        v

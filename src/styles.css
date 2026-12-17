@@ -551,3 +551,241 @@ button:disabled {
   box-shadow: 0 5px 14px rgba(124, 58, 237, 0.4);
   transform: translateY(-1px);
 }
+
+/* Make tab count numbers visible */
+
+.tabs button.tab-review span,
+.tabs button.tab-questions span {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: white !important;
+  color: #222222 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1;
+}
+/* Smooth tab hover and active effects */
+
+.tabs button[class*="tab-"] {
+  cursor: pointer;
+  transition: transform 0.2s ease,
+              box-shadow 0.2s ease,
+              filter 0.2s ease;
+}
+
+/* Hover effect */
+.tabs button[class*="tab-"]:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Selected tab effect */
+.tabs button[class*="tab-"].selected {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.18);
+  filter: brightness(0.9);
+}
+/* Tab click animation */
+
+.tabs button[class*="tab-"]:active {
+  transform: scale(0.96);
+  transition: transform 0.1s ease;
+}
+/* Saved project card hover effect */
+
+.saved-project-item {
+  transition: background 0.2s ease,
+              transform 0.2s ease,
+              box-shadow 0.2s ease;
+  border-radius: 8px;
+}
+
+.saved-project-item:hover {
+  background: rgba(124, 58, 237, 0.08);
+  transform: translateX(4px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+}
+/* Input and Results panel hover effects */
+
+.input-panel,
+.results-panel {
+  transition: transform 0.25s ease,
+              box-shadow 0.25s ease,
+              border-color 0.25s ease;
+}
+
+.input-panel:hover,
+.results-panel:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(67, 56, 120, 0.10);
+  border-color: rgba(124, 58, 237, 0.25);
+}
+
+/* Button hover and click effects */
+
+button {
+  cursor: pointer;
+  transition: transform 0.2s ease,
+              box-shadow 0.2s ease,
+              filter 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Smooth fade-in animation for tab content */
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.findings-list,
+.reply-panel,
+.results-panel > div {
+  animation: tabFadeIn 0.35s ease both;
+}
+
+/* Analyze button loading spinner */
+
+.loading-spinner {
+  animation: spinLoader 0.8s linear infinite;
+}
+
+@keyframes spinLoader {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Analysis success message */
+
+.success-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 15px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  font-weight: 600;
+  animation: tabFadeIn 0.35s ease both;
+}
+
+/* FINAL UNIFIED PURPLE TAB THEME */
+
+.tabs button.tab-review,
+.tabs button.tab-map,
+.tabs button.tab-brief,
+.tabs button.tab-questions,
+.tabs button.tab-reply,
+.tabs button.tab-deadline {
+  background: #6d28d9 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 7px;
+}
+
+/* Same selected colour */
+.tabs button[class*="tab-"].selected {
+  background: #6d28d9 !important;
+  color: #ffffff !important;
+  filter: brightness(0.85);
+}
+
+/* Count badges */
+.tabs button.tab-review span,
+.tabs button.tab-questions span {
+  background: #ffffff !important;
+  color: #6d28d9 !important;
+}
+/* Improve navigation tab spacing */
+/* Compact navigation tabs */
+
+.tabs {
+  gap: 6px !important;
+}
+
+.tabs button[class*="tab-"] {
+  padding: 7px 11px !important;
+  font-size: 13px !important;
+  min-height: 34px;
+}
+/* Lighter purple navigation tabs */
+
+.tabs button[class*="tab-"] {
+  background: #8b5cf6 !important;
+  color: #ffffff !important;
+}
+
+.tabs button[class*="tab-"].selected {
+  background: #7c3aed !important;
+}
+/* Hide scrollbar below navigation tabs */
+
+/* Show all navigation tabs without scrolling */
+
+.tabs {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  overflow: visible !important;
+  gap: 6px !important;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none !important;
+}
+/* Final single-row tab layout */
+
+.tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+  overflow: visible !important;
+  width: 100%;
+}
+
+.tabs button[class*="tab-"] {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  padding: 8px 5px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+}
+/* Slightly smaller tab text */
+
+.tabs button[class*="tab-"] {
+  font-size: 11px !important;
+}

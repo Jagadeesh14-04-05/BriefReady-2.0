@@ -6,8 +6,8 @@ import { jsPDF } from "jspdf";
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown,
   Copy, FileCheck2, FileText, Fingerprint, Lightbulb, LogOut, MessageCircle,
-RotateCcw, ScanSearch, ShieldCheck, WandSparkles, Trash2
-} from "lucide-react";
+LoaderCircle, RotateCcw, ScanSearch, ShieldCheck, WandSparkles, Trash2} 
+from "lucide-react";
 import { analyzeRequest, createBrief, type Analysis, type Finding, type Status } from "./engine/analyze";
 import { checklists, type ProjectType } from "./data/checklists";
 import { findReplySuggestions, type ReplySuggestion } from "./engine/reply";
@@ -52,6 +52,8 @@ function App() {
   }, []);
 
   const [request, setRequest] = useState("");
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [uiScale, setUiScale] = useState(1);
   const [selectedType, setSelectedType] = useState<ProjectType | "Auto">("Auto");
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
@@ -91,26 +93,38 @@ const [newFeatureHours, setNewFeatureHours] = useState("");
   const confirmedPercent = analysis?.clarity ?? 0;
 
   
+
 function runAnalysis() {
-  if (request.trim().length < 12) return;
+  if (request.trim().length < 12 || isAnalyzing) return;
 
-  // Start a new project instead of updating the previous one
-  setCurrentProjectId(null);
-  setProjectName("");
-  setClientReply("");
-  setReplySuggestions([]);
-  setRejectedSuggestions([]);
+  setIsAnalyzing(true);
 
-  const result = analyzeRequest(
-    request,
-    selectedType === "Auto" ? undefined : selectedType
-  );
+  setTimeout(() => {
+    setCurrentProjectId(null);
+    setProjectName("");
+    setClientReply("");
+    setReplySuggestions([]);
+    setRejectedSuggestions([]);
 
-  setAnalysis(result);
-  setBrief(createBrief(result));
-  setActiveTab("overview");
-  setShowAll(false);
+    const result = analyzeRequest(
+      request,
+      selectedType === "Auto" ? undefined : selectedType
+    );
+
+    setAnalysis(result);
+    setBrief(createBrief(result));
+    setActiveTab("overview");
+    setShowAll(false);
+
+    setIsAnalyzing(false);
+    setShowSuccess(true);
+
+setTimeout(() => {
+  setShowSuccess(false);
+}, 2500);
+  }, 800);
 }
+
 
   async function saveProject() {
   if (!session) return;
@@ -829,11 +843,30 @@ function reset() {
               </div>
               <div className="example-head"><span>NEED A STARTING POINT?</span><span>TRY A SAMPLE <ArrowDownRight size={13}/></span></div>
               <div className="example-chips">{examples.map(example => <button key={example.label} onClick={() => loadExample(example)}>{example.label}<ArrowUpRight size={12}/></button>)}</div>
-              <button className="analyze-button" onClick={runAnalysis} disabled={request.trim().length < 12}><span><WandSparkles size={17}/></span> Analyse this request <ArrowRight size={17}/></button>
-              <div className="button-note"><span/> Runs locally · No API key required</div>
+<button
+  className="analyze-button"
+  onClick={runAnalysis}
+  disabled={request.trim().length < 12 || isAnalyzing}
+>
+  <span>
+    {isAnalyzing ? (
+      <LoaderCircle size={17} className="loading-spinner" />
+    ) : (
+      <WandSparkles size={17} />
+    )}
+  </span>
+  {isAnalyzing ? "Analysing..." : "Analyse this request"}
+  {!isAnalyzing && <ArrowRight size={17} />}
+</button>              <div className="button-note"><span/> Runs locally · No API key required</div>
             </div>
 
             <div className={`results-panel panel ${analysis ? "has-results" : ""}`}>
+              {showSuccess && (
+  <div className="success-message">
+<Check size={18} />   
+ <span>Analysis Complete!</span>
+  </div>
+)}
               {!analysis ? <div className="empty-state">
                 <div className="orbit-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit-core"><ScanSearch size={30}/></div><span className="orbit-node node-a"/><span className="orbit-node node-b"/><span className="orbit-node node-c"/></div>
                 <div className="empty-kicker">YOUR REVIEW WILL APPEAR HERE</div>
@@ -844,14 +877,51 @@ function reset() {
               </div> : <div className="result-content">
                 <div className="result-title-row"><div><div className="result-kicker"><span className="live-dot"/> REVIEW COMPLETE</div><h2>Here's what we <em>know.</em></h2><p>Detected as <b>{analysis.projectType}</b> · {analysis.findings.length} checklist points reviewed</p></div><button className="small-outline" onClick={reset}><RotateCcw size={14}/> New review</button></div>
                 <div className="score-strip"><div className="score-main"><div className="score-number">{confirmedPercent}<small>%</small></div><div><b>Clarity score</b><span>Share of checklist fields confirmed</span></div></div><div className="score-breakdown"><div><i className="legend-green"/><b>{analysis.confirmed}</b><span>Confirmed</span></div><div><i className="legend-amber"/><b>{analysis.unclear}</b><span>Unclear</span></div><div><i className="legend-red"/><b>{analysis.missing}</b><span>Missing</span></div></div></div>
-                <div className="tabs">
-                  <button className={activeTab === "overview" ? "selected" : ""} onClick={() => setActiveTab("overview")}>Review <span>{analysis.findings.length}</span></button>
-                  <button className={activeTab === "annotated" ? "selected" : ""} onClick={() => setActiveTab("annotated")}>Message map</button>
-                  <button className={activeTab === "brief" ? "selected" : ""} onClick={() => setActiveTab("brief")}>Draft brief</button>
-                  <button className={activeTab === "questions" ? "selected" : ""} onClick={() => setActiveTab("questions")}>Questions <span>{analysis.questions.length}</span></button>
-                  <button className={activeTab === "reply" ? "selected" : ""} onClick={() => setActiveTab("reply")}>Client Reply</button>
-                  <button className={activeTab === "deadline" ? "selected" : ""} onClick={() => setActiveTab("deadline")}>Deadline Check</button>
-                </div>
+                
+<div className="tabs">
+  <button
+    className={`tab-review ${activeTab === "overview" ? "selected" : ""}`}
+    onClick={() => setActiveTab("overview")}
+  >
+    Review <span>{analysis.findings.length}</span>
+  </button>
+
+  <button
+    className={`tab-map ${activeTab === "annotated" ? "selected" : ""}`}
+    onClick={() => setActiveTab("annotated")}
+  >
+    Message Map
+  </button>
+
+  <button
+    className={`tab-brief ${activeTab === "brief" ? "selected" : ""}`}
+    onClick={() => setActiveTab("brief")}
+  >
+    Draft Brief
+  </button>
+
+  <button
+    className={`tab-questions ${activeTab === "questions" ? "selected" : ""}`}
+    onClick={() => setActiveTab("questions")}
+  >
+    Questions <span>{analysis.questions.length}</span>
+  </button>
+
+  <button
+    className={`tab-reply ${activeTab === "reply" ? "selected" : ""}`}
+    onClick={() => setActiveTab("reply")}
+  >
+    Client Reply
+  </button>
+
+  <button
+    className={`tab-deadline ${activeTab === "deadline" ? "selected" : ""}`}
+    onClick={() => setActiveTab("deadline")}
+  >
+    Deadline Check
+  </button>
+</div>
+
                 {activeTab === "overview" && <div className="findings-list">
                   <div className="findings-toolbar"><span>REQUIREMENT MAP</span><button onClick={() => setShowAll(!showAll)}>{showAll ? "Show priority only" : "Show all fields"} <ChevronDown size={13}/></button></div>
                   {(showAll ? analysis.findings : analysis.findings.slice(0, 7)).map((finding, index) => <FindingCard key={finding.id} finding={finding} index={index}/>)}

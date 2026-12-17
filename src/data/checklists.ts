@@ -17,14 +17,33 @@ make("budget","Budget","Commercial",[String.raw`(?:budget\s*(?:is|of|:)?\s*(?:�
     make("revisions","Revision expectations","Delivery",[String.raw`\b\d+\s+revisions?\b|\b(?:unlimited|two|three)\s+revisions?\b`],"How many revision rounds should be included?"),
     make("approval","Acceptance criteria","Delivery",[String.raw`\b(?:approved|sign.?off|acceptance criteria|definition of done|launch when|go live when)\b`],"What will make the website complete and approved?")
   ],
-  App: [
-    make("deliverable","Application type","Scope",[String.raw`\b(?:mobile app|web app|android app|ios app|cross.?platform app)\b`],"Is this a mobile, web or cross-platform application?"),     make("users","Target users","Users",[String.raw`\b(?:students|customers|employees|admins|administrators|teachers|patients|doctors|vendors|freelancers|parents|staff|clients)\b`],"Who will use the application?"),make("features","Core features","Functionality",[String.raw`\b(?:login|sign.?up|register|registration|dashboard|booking|book appointments?|appointment reminders?|reminders?|notifications?|view available doctors|available doctors|doctor availability|manage schedules|schedule management|manage users|manage appointments|admin|payment|chat|search|upload|tracking|report|profile|cart)\b`],"Which features are essential for the first version?"),    make("platform","Target platform","Technical",[String.raw`\b(?:android|ios|web|browser|desktop|cross.?platform)\b`],"Which platforms and devices must be supported?"),
-    make("design","Visual direction","Design",[String.raw`\b(?:modern|minimal|simple|clean|elegant|bold|professional|premium)\b`],"Do you have design references or brand guidelines?"),
-    make("content","Content responsibility","Content",[String.raw`(?:we will provide|we'll provide|client will provide|i will provide|provide the content|content is ready)`],"Who will provide the text, images and other content?"),
-    make("deadline","Deadline","Timeline",[String.raw`\b(?:by|before|on)\s+(?:\w+\s+){0,3}(?:20\d{2}|\d{1,2}(?:st|nd|rd|th)?)\b`,String.raw`\b(?:within \d+ (?:days?|weeks?)|next week|next month|ASAP|soon|quickly)\b`],"What is the exact target date?"),
-make("budget","Budget","Commercial",[String.raw`(?:budget\s*(?:is|of|:)?\s*(?:₹|rs\.?|inr|\$|usd|€)?\s*\d[\d,]*(?:\.\d{1,2})?|(?:₹|rs\.?|inr|\$|usd|€)\s*\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s*(?:rupees|rs\.?|inr|usd|dollars|euros))`],"What budget is available for development?"),    make("integrations","External integrations","Technical",[String.raw`\b(?:api|payment gateway|maps|google login|whatsapp|third.party|integration)\b`],"Are any third-party services or integrations required?"),
-    make("approval","Acceptance criteria","Delivery",[String.raw`\b(?:acceptance criteria|definition of done|approved|sign.?off)\b`],"What should be true for the app to be considered complete?")
-  ],
+  
+App: [
+  make("deliverable","Application type","Scope",[String.raw`\b(?:mobile app|web app|android app|ios app|cross.?platform app)\b`],"Is this a mobile, web or cross-platform application?"),
+
+  make("users","Target users","Users",[String.raw`\b(?:students|customers|employees|admins|administrators|teachers|patients|doctors|vendors|freelancers|parents|staff|clients)\b`],"Who will use the application?"),
+
+  make("features","Core features","Functionality",[String.raw`\b(?:login|sign.?up|register|registration|dashboard|booking|book appointments?|appointment reminders?|reminders?|notifications?|attendance|available doctors|doctor availability|manage schedules|schedule management|manage users|manage appointments|admin|payment|chat|search|upload|tracking|report|profile|cart)\b`],"Which features are essential for the first version?"),
+
+  make("platform","Target platform","Technical",[String.raw`\b(?:android|ios|web|browser|desktop|cross.?platform)\b`],"Which platforms and devices must be supported?"),
+
+make("login_method","Login method","Authentication",[String.raw`\blogin\b.{0,40}\b(?:college id|student id)\b.{0,30}\bpassword\b`],"How should users log in?"),
+  make("attendance_method","Attendance method","Functionality",[String.raw`\b(?:teachers?|faculty|students?)\s+(?:will\s+)?(?:mark|record|take|update)\s+attendance\b|\battendance\s+(?:marked|recorded|taken)\s+by\s+(?:teachers?|faculty|students?)\b`],"Who will mark and manage attendance?"),
+
+make("notification_rule","Notification conditions","Notifications",[String.raw`\bnotifications?\s+when\s+attendance\s+is\s+below\s+\d{1,3}\s*%`],"When should notifications be sent?"),
+make("dashboard_details","Dashboard information","Functionality",[String.raw`\bdashboard\s+should\s+show\s+attendance\s+percentage\s+and\s+subject.wise\s+attendance\b`],"What information should the dashboard display?"),
+  make("design","Visual direction","Design",[String.raw`\b(?:modern|minimal|simple|clean|elegant|bold|professional|premium|user.friendly)\b`],"Do you have design references or brand guidelines?"),
+
+  make("content","Content responsibility","Content",[String.raw`(?:we will provide|we'll provide|client will provide|i will provide|provide the content|content is ready)`],"Who will provide the text, images and other content?"),
+
+make("deadline","Deadline","Timeline",[String.raw`\bdeadline\s+(?:is|:)\s+\d{1,2}\s+[a-z]+\s+20\d{2}\b|\b(?:by|before|on)\s+\d{1,2}\s+[a-z]+\s+20\d{2}\b`,String.raw`\b(?:within \d+ (?:days?|weeks?)|next week|next month|ASAP|soon|quickly)\b`],"What is the exact target date?"),
+  make("budget","Budget","Commercial",[String.raw`(?:budget\s*(?:is|of|:)?\s*(?:₹|rs\.?|inr|\$|usd|€)?\s*\d[\d,]*(?:\.\d{1,2})?|(?:₹|rs\.?|inr|\$|usd|€)\s*\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s*(?:rupees|rs\.?|inr|usd|dollars|euros))`],"What budget is available for development?"),
+
+  make("integrations","External integrations","Technical",[String.raw`\b(?:api|payment gateway|maps|google login|whatsapp|third.party|integration)\b`],"Are any third-party services or integrations required?"),
+
+  make("approval","Acceptance criteria","Delivery",[String.raw`\b(?:acceptance criteria|definition of done|approved|sign.?off)\b`],"What should be true for the app to be considered complete?")
+],
+
   Design: [
     make("deliverable","Design deliverable","Scope",[String.raw`\b(?:logo|brand identity|poster|brochure|flyer|banner|social media|mockup|ui|ux|design)\b`],"Which exact design assets or screens are required?"),
     make("quantity","Number of assets","Scope",[String.raw`\b\d+\s+(?:designs?|screens?|posts?|banners?|pages?|concepts?)\b`],"How many final assets or variations are needed?"),

@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import type { Session } from "@supabase/supabase-js";
+import Auth from "./components/Auth";
+import { supabase } from "./lib/supabaseClient";
 import { jsPDF } from "jspdf";
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown,
-Copy, FileCheck2, FileText, Fingerprint, Lightbulb, MessageCircle,  RotateCcw, ScanSearch, ShieldCheck, WandSparkles
+  Copy, FileCheck2, FileText, Fingerprint, Lightbulb, LogOut, MessageCircle,
+RotateCcw, ScanSearch, ShieldCheck, WandSparkles, Trash2
 } from "lucide-react";
 import { analyzeRequest, createBrief, type Analysis, type Finding, type Status } from "./engine/analyze";
 import { checklists, type ProjectType } from "./data/checklists";
-
+import { findReplySuggestions, type ReplySuggestion } from "./engine/reply";
 const examples = [
   { label: "Bakery website", type: "Website" as ProjectType, text: "We need a modern website for our bakery with five pages: Home, About, Menu, Gallery and Contact. Our team will provide the images. Please include a contact form. We need it quickly, ideally next month. Budget is flexible." },
   { label: "Student app", type: "App" as ProjectType, text: "Build an Android app for college students. It should have login, attendance tracking, notifications and a dashboard. Make it simple and user-friendly. We want it by 30 March 2027." },
@@ -16,21 +20,69 @@ const examples = [
 ];
 
 const statusClass: Record<Status, string> = { Confirmed: "confirmed", Unclear: "unclear", Missing: "missing" };
-type Tab = "overview" | "annotated" | "brief" | "questions";
-
-function formalQuestion(question: string) {
+type Tab =
+  | "overview"
+  | "annotated"
+  | "brief"
+  | "questions"
+  | "reply"
+  | "deadline";
+  function formalQuestion(question: string) {
   return `Could you please clarify: ${question}`;
 }
 
 function App() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setAuthLoading(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      setAuthLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
   const [request, setRequest] = useState("");
   const [uiScale, setUiScale] = useState(1);
   const [selectedType, setSelectedType] = useState<ProjectType | "Auto">("Auto");
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [clientReply, setClientReply] = useState("");
+const [replySuggestions, setReplySuggestions] = useState<ReplySuggestion[]>([]);
+const [, setRejectedSuggestions] = useState<string[]>([]);
+const [clientBudget, setClientBudget] = useState("");
+const [estimatedProjectCost, setEstimatedProjectCost] = useState("");
+const [featureEstimates, setFeatureEstimates] = useState<
+  { id: number; name: string; cost: string }[]
+>([]);
+const [newFeatureName, setNewFeatureName] = useState("");
+const [newFeatureCost, setNewFeatureCost] = useState("");
+const [deadline, setDeadline] = useState("");
+const [dailyWorkingHours, setDailyWorkingHours] = useState("8");
+const [workingDaysPerWeek, setWorkingDaysPerWeek] = useState("5");
+const [deadlineFeatures, setDeadlineFeatures] = useState<
+  { id: number; name: string; difficulty: "Easy" | "Medium" | "Hard"; hours: string }[]
+>([]);
+
+const [newDeadlineFeature, setNewDeadlineFeature] = useState("");
+const [newFeatureDifficulty, setNewFeatureDifficulty] = useState<
+  "Easy" | "Medium" | "Hard"
+>("Medium");
+const [newFeatureHours, setNewFeatureHours] = useState("");
   const [tone, setTone] = useState<"Friendly" | "Formal">("Friendly");
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [brief, setBrief] = useState("");
   const [projectName, setProjectName] = useState("");
+  const [currentProjectId, setCurrentProjectId] = useState<string | null>(null);
+  const [savedProjects, setSavedProjects] = useState<any[]>([]);
   const [copied, setCopied] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [showEvidence, setShowEvidence] = useState(false);
@@ -38,14 +90,356 @@ function App() {
   const activeLabel = activeTab === "brief" ? "Brief builder" : activeTab === "questions" ? "Client questions" : "Request review";
   const confirmedPercent = analysis?.clarity ?? 0;
 
-  function runAnalysis() {
-    if (request.trim().length < 12) return;
-    const result = analyzeRequest(request, selectedType === "Auto" ? undefined : selectedType);
-    setAnalysis(result);
-    setBrief(createBrief(result));
-    setActiveTab("overview");
-    setShowAll(false);
+  
+function runAnalysis() {
+  if (request.trim().length < 12) return;
+
+  // Start a new project instead of updating the previous one
+  setCurrentProjectId(null);
+  setProjectName("");
+  setClientReply("");
+  setReplySuggestions([]);
+  setRejectedSuggestions([]);
+
+  const result = analyzeRequest(
+    request,
+    selectedType === "Auto" ? undefined : selectedType
+  );
+
+  setAnalysis(result);
+  setBrief(createBrief(result));
+  setActiveTab("overview");
+  setShowAll(false);
+}
+
+  async function saveProject() {
+  if (!session) return;
+
+  const projectData = {
+    user_id: session.user.id,
+    title: projectName.trim() || "Untitled Project",
+    request_text: request,
+    analysis: analysis,
+    client_reply: clientReply,
+    brief: brief,
+    updated_at: new Date().toISOString(),
+  };
+
+  const { data, error } = currentProjectId
+    ? await supabase
+        .from("projects")
+        .update(projectData)
+        .eq("id", currentProjectId)
+        .select()
+        .single()
+    : await supabase
+        .from("projects")
+        .insert(projectData)
+        .select()
+        .single();
+
+  if (error) {
+    alert("Unable to save project: " + error.message);
+    return;
   }
+
+  setCurrentProjectId(data.id);
+await loadProjects();
+alert("Project saved successfully!");
+}
+async function loadProjects() {
+  const { data, error } = await supabase
+    .from("projects")
+    .select("id, title, created_at, updated_at")
+    .order("updated_at", { ascending: false });
+
+  if (error) {
+    alert("Unable to load projects: " + error.message);
+    return;
+  }
+
+  setSavedProjects(data || []);
+}
+async function openProject(projectId: string) {
+  const { data, error } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("id", projectId)
+    .single();
+
+  if (error) {
+    alert("Unable to open project: " + error.message);
+    return;
+  }
+
+  setCurrentProjectId(data.id);
+  setProjectName(data.title || "");
+  setRequest(data.request_text || "");
+  setAnalysis(data.analysis as Analysis | null);
+  setClientReply(data.client_reply || "");
+  setBrief(data.brief || "");
+  setActiveTab("overview");
+
+  alert("Project opened successfully!");
+}
+async function deleteProject(projectId: string) {
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this project?"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabase
+    .from("projects")
+    .delete()
+    .eq("id", projectId);
+
+  if (error) {
+    alert("Unable to delete project: " + error.message);
+    return;
+  }
+
+  if (currentProjectId === projectId) {
+    setCurrentProjectId(null);
+    setProjectName("");
+    setRequest("");
+    setAnalysis(null);
+    setClientReply("");
+    setBrief("");
+  }
+
+  await loadProjects();
+  alert("Project deleted successfully!");
+}
+useEffect(() => {
+  if (session) {
+    loadProjects();
+  } else {
+    setSavedProjects([]);
+  }
+}, [session]);
+  function processClientReply() {
+    if (!analysis || !clientReply.trim()) return;
+
+    const unresolved = analysis.findings.filter(
+      (finding) => finding.status !== "Confirmed"
+    );
+
+    const suggestions = findReplySuggestions(
+      clientReply,
+      unresolved,
+      analysis.projectType
+    );
+
+    setReplySuggestions(suggestions);
+    setRejectedSuggestions([]);
+  }
+const featureEstimateTotal = featureEstimates.reduce(
+  (total, feature) => total + (Number(feature.cost) || 0),
+  0
+);
+
+function addFeatureEstimate() {
+  if (!newFeatureName.trim() || !newFeatureCost.trim()) return;
+
+  const cost = Number(newFeatureCost);
+
+  if (!Number.isFinite(cost) || cost <= 0) return;
+
+  setFeatureEstimates((prev) => [
+    ...prev,
+    {
+      id: Date.now(),
+      name: newFeatureName.trim(),
+      cost: newFeatureCost,
+    },
+  ]);
+
+  setNewFeatureName("");
+  setNewFeatureCost("");
+}
+
+function removeFeatureEstimate(id: number) {
+  setFeatureEstimates((prev) =>
+    prev.filter((feature) => feature.id !== id)
+  );
+}  
+function addDeadlineFeature() {
+  if (!newDeadlineFeature.trim() || !newFeatureHours.trim()) return;
+
+  const hours = Number(newFeatureHours);
+
+  if (!Number.isFinite(hours) || hours <= 0) return;
+
+  setDeadlineFeatures((prev) => [
+    ...prev,
+    {
+      id: Date.now(),
+      name: newDeadlineFeature.trim(),
+      difficulty: newFeatureDifficulty,
+      hours: newFeatureHours,
+    },
+  ]);
+
+  setNewDeadlineFeature("");
+  setNewFeatureHours("");
+  setNewFeatureDifficulty("Medium");
+}
+
+function removeDeadlineFeature(id: number) {
+  setDeadlineFeatures((prev) =>
+    prev.filter((feature) => feature.id !== id)
+  );
+}
+
+const totalEffortHours = deadlineFeatures.reduce(
+  (total, feature) => total + Number(feature.hours || 0),
+  0
+);
+
+function getDeadlineStatus() {
+  if (!deadline || deadlineFeatures.length === 0) {
+    return "Enter a deadline and add at least one feature.";
+  }
+
+  const deadlineDate = new Date(`${deadline}T23:59:59`);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const hoursPerDay = Number(dailyWorkingHours);
+
+  if (
+  Number.isNaN(deadlineDate.getTime()) ||
+  deadlineDate < today ||
+  !Number.isFinite(hoursPerDay) ||
+  hoursPerDay <= 0 ||
+  hoursPerDay > 24 ||
+  ![5, 6, 7].includes(Number(workingDaysPerWeek))
+){
+    return "Please enter a valid future deadline and daily working hours (1–24).";
+  }
+
+  const workingDays = Number(workingDaysPerWeek);
+
+let availableDays = 0;
+const currentDate = new Date(today);
+
+while (currentDate <= deadlineDate) {
+  const day = currentDate.getDay();
+
+  if (
+    workingDays === 7 ||
+    (workingDays === 6 && day !== 0) ||
+    (workingDays === 5 && day !== 0 && day !== 6)
+  ) {
+    availableDays++;
+  }
+
+  currentDate.setDate(currentDate.getDate() + 1);
+}
+
+const availableHours = availableDays * hoursPerDay;
+
+  if (totalEffortHours <= availableHours * 0.75) {
+    return `Achievable — ${availableHours - totalEffortHours} working hours remaining.`;
+  }
+
+  if (totalEffortHours <= availableHours) {
+    return `Tight — only ${availableHours - totalEffortHours} working hours remaining. Plan carefully.`;
+  }
+
+  return `Not realistic — you need ${totalEffortHours - availableHours} additional working hours. Consider reducing features, delivering in phases, or extending the deadline.`;
+}
+function getBudgetStatus() {
+  const budget = Number(clientBudget);
+const estimatedCost =
+  featureEstimates.length > 0
+    ? featureEstimateTotal
+    : Number(estimatedProjectCost);
+  if (
+    !clientBudget.trim() ||
+(featureEstimates.length === 0 && !estimatedProjectCost.trim()) ||
+!Number.isFinite(budget) ||
+    !Number.isFinite(estimatedCost) ||
+    budget <= 0 ||
+    estimatedCost <= 0
+  ) {
+    return "Enter a valid client budget and estimated project cost.";
+  }
+
+  if (estimatedCost > budget) {
+    return `Warning: Estimated cost exceeds the client's budget by ₹${(estimatedCost - budget).toLocaleString("en-IN")}.`;
+  }
+
+  if (estimatedCost === budget) {
+    return "Estimated cost exactly matches the client's budget.";
+  }
+
+  return `Within budget. Remaining budget: ₹${(budget - estimatedCost).toLocaleString("en-IN")}.`;
+}
+
+  
+function approveReplySuggestion(suggestion: ReplySuggestion) {
+  if (!analysis) return;
+
+  // Automatically extract the budget when the budget suggestion is approved.
+  if (suggestion.fieldId === "budget") {
+    const amountMatch =
+      suggestion.evidence.match(/(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)/i) ||
+      suggestion.evidence.match(/budget\s*(?:is|of|:)?\s*([\d,]+(?:\.\d+)?)/i);
+
+    if (amountMatch) {
+      setClientBudget(amountMatch[1].replace(/,/g, ""));
+    }
+  }
+
+  const findings = analysis.findings.map((finding) =>
+    finding.id === suggestion.fieldId
+      ? {
+          ...finding,
+          status: "Confirmed" as const,
+          quote: suggestion.evidence,
+          reason: "Confirmed by client reply.",
+        }
+      : finding
+  );
+
+  const confirmed = findings.filter(
+    (finding) => finding.status === "Confirmed"
+  ).length;
+
+  const unclear = findings.filter(
+    (finding) => finding.status === "Unclear"
+  ).length;
+
+  const missing = findings.filter(
+    (finding) => finding.status === "Missing"
+  ).length;
+
+  const clarity = findings.length
+    ? Math.round((confirmed / findings.length) * 100)
+    : 0;
+
+  const updated: Analysis = {
+    ...analysis,
+    findings,
+    confirmed,
+    unclear,
+    missing,
+    clarity,
+    questions: findings
+      .filter((finding) => finding.status !== "Confirmed")
+      .map((finding) => finding.question)
+      .slice(0, 7),
+  };
+
+  setAnalysis(updated);
+  setBrief(createBrief(updated));
+
+  setReplySuggestions((prev) =>
+    prev.filter((item) => item.fieldId !== suggestion.fieldId)
+  );
+}
 
   function loadExample(example: typeof examples[number]) {
     setRequest(example.text);
@@ -219,16 +613,63 @@ const fileName = (projectName.trim() || suggestedProjectName)
   .replace(/\s+/g, "-");
 
 doc.save(`${fileName || "Project-Brief"}.pdf`);}
+async function handleSignOut() {
+  const { error } = await supabase.auth.signOut();
 
-
-  function reset() {
-    setAnalysis(null); setRequest(""); setBrief(""); setSelectedType("Auto"); setActiveTab("overview"); setShowAll(false);
+  if (error) {
+    alert("Unable to sign out: " + error.message);
   }
+}
+
+async function handleDeleteAccount() {
+  const confirmed = window.confirm(
+    "Are you sure you want to permanently delete your account and all saved projects? This cannot be undone."
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabase.functions.invoke("delete-account", {
+    method: "POST",
+  });
+
+  if (error) {
+    alert("Unable to delete account: " + error.message);
+    return;
+  }
+
+  await supabase.auth.signOut({ scope: "local" });
+
+  alert("Your account and saved projects have been deleted.");
+}
+
+ 
+function reset() {
+  setCurrentProjectId(null);
+  setProjectName("");
+  setAnalysis(null);
+  setRequest("");
+  setBrief("");
+  setClientReply("");
+  setReplySuggestions([]);
+  setRejectedSuggestions([]);
+  setSelectedType("Auto");
+  setActiveTab("overview");
+  setShowAll(false);
+}
+
 
   const questionsText = analysis?.questions.map((q, i) => `${i + 1}. ${tone === "Friendly" ? q : formalQuestion(q)}`).join("\n") ?? "";
 
+    if (authLoading) {
+    return <div className="auth-container">Loading BriefReady...</div>;
+  }
+
+  if (!session) {
+    return <Auth />;
+  }
+
   return (
-<div className="app-shell" style={{ zoom: uiScale }}>
+    <div className="app-shell" style={{ zoom: uiScale }}>
       <aside className="sidebar">
         <div className="brand-lockup">
           <div className="brand-mark"><span/><span/><span/></div>
@@ -236,9 +677,42 @@ doc.save(`${fileName || "Project-Brief"}.pdf`);}
         </div>
         <div className="side-rule" />
         <div className="workspace-label">WORKSPACE</div>
+        <div className="workspace-label">MY PROJECTS</div>
+
+{savedProjects.length === 0 ? (
+  <p className="edit-hint">No saved projects yet.</p>
+) : (
+  savedProjects.map((project) => (
+    <div key={project.id} className="saved-project-item">
+      <button
+        className="side-link"
+        onClick={() => openProject(project.id)}
+        title={project.title}
+      >
+        <FileText size={17} />
+        <span>{project.title}</span>
+      </button>
+
+      <button
+        className="delete-project-btn"
+        onClick={() => deleteProject(project.id)}
+        title="Delete project"
+        aria-label={`Delete ${project.title}`}
+      >
+        <Trash2 size={15} />
+      </button>
+    </div>
+  ))
+)}
         <button className={`side-link ${activeTab === "overview" || activeTab === "annotated" ? "active" : ""}`} onClick={() => setActiveTab("overview")}><ScanSearch size={17}/> Request review <span className="side-dot"/></button>
         <button className={`side-link ${activeTab === "brief" ? "active" : ""}`} onClick={() => setActiveTab("brief")}><FileText size={17}/> Brief builder</button>
         <button className={`side-link ${activeTab === "questions" ? "active" : ""}`} onClick={() => setActiveTab("questions")}><MessageCircle size={17}/> Client questions</button>
+        <button className="side-link" onClick={handleSignOut}>
+  <LogOut size={17} /> Sign Out
+</button>
+<button className="side-link" onClick={handleDeleteAccount}>
+  <Trash2 size={17} /> Delete Account
+</button>
         <div className="side-bottom">
           <div className="privacy-card">
             <ShieldCheck size={18}/>
@@ -254,6 +728,9 @@ doc.save(`${fileName || "Project-Brief"}.pdf`);}
         <header className="topbar">
           <div className="breadcrumb">Workspace <span>/</span> <b>{activeLabel}</b></div>
           <div className="top-actions">
+            <button className="side-link" onClick={saveProject}>
+  <FileCheck2 size={17} /> Save Project
+</button>
           <div className="text-size-controls">
   <button
     type="button"
@@ -368,6 +845,8 @@ doc.save(`${fileName || "Project-Brief"}.pdf`);}
                   <button className={activeTab === "annotated" ? "selected" : ""} onClick={() => setActiveTab("annotated")}>Message map</button>
                   <button className={activeTab === "brief" ? "selected" : ""} onClick={() => setActiveTab("brief")}>Draft brief</button>
                   <button className={activeTab === "questions" ? "selected" : ""} onClick={() => setActiveTab("questions")}>Questions <span>{analysis.questions.length}</span></button>
+                  <button className={activeTab === "reply" ? "selected" : ""} onClick={() => setActiveTab("reply")}>Client Reply</button>
+                  <button className={activeTab === "deadline" ? "selected" : ""} onClick={() => setActiveTab("deadline")}>Deadline Check</button>
                 </div>
                 {activeTab === "overview" && <div className="findings-list">
                   <div className="findings-toolbar"><span>REQUIREMENT MAP</span><button onClick={() => setShowAll(!showAll)}>{showAll ? "Show priority only" : "Show all fields"} <ChevronDown size={13}/></button></div>
@@ -375,6 +854,305 @@ doc.save(`${fileName || "Project-Brief"}.pdf`);}
                   {!showAll && analysis.findings.length > 7 && <button className="view-all" onClick={() => setShowAll(true)}>View all {analysis.findings.length} checklist fields <ArrowRight size={14}/></button>}
                 </div>}
                 {activeTab === "annotated" && <AnnotatedMessage request={request} findings={analysis.findings}/>}
+                {activeTab === "reply" && (
+  <div className="reply-panel">
+    <div className="editor-head">
+      <div>
+        <FileCheck2 size={16}/>
+        <b>Process Client Reply</b>
+      </div>
+      <span>REVIEW CLIENT ANSWERS</span>
+    </div>
+
+    <p className="edit-hint">
+      Paste your client's response to identify answers to previously missing or unclear requirements.
+    </p>
+
+    <textarea
+      aria-label="Client reply"
+      value={clientReply}
+      onChange={(e) => setClientReply(e.target.value)}
+      placeholder="Paste your client's reply here..."
+    />
+
+    <button
+      className="small-solid"
+      onClick={processClientReply}
+      disabled={!clientReply.trim()}
+    >
+      <ScanSearch size={14}/> Analyse Client Reply
+    </button>
+
+    {replySuggestions.length > 0 && (
+      <div className="findings-list">
+        <h3>Suggested requirement updates</h3>
+        <p className="edit-hint">
+          Review each suggestion. Nothing changes until you approve it.
+        </p>
+
+        {replySuggestions.map((suggestion) => (
+          <div className="finding-card" key={suggestion.fieldId}>
+            <b>{suggestion.label}</b>
+            <p>Client's answer: "{suggestion.evidence}"</p>
+            <div className="editor-actions">
+              <button
+                className="small-solid"
+                onClick={() => approveReplySuggestion(suggestion)}
+              >
+                Approve
+              </button>
+              <button
+                className="small-outline"
+                onClick={() => {
+                  setRejectedSuggestions((prev) => [...prev, suggestion.fieldId]);
+                  setReplySuggestions((prev) =>
+                    prev.filter((item) => item.fieldId !== suggestion.fieldId)
+                  );
+                }}
+              >
+                Reject
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+        <div className="budget-check">
+      <div className="editor-head">
+        <div>
+          <FileCheck2 size={16}/>
+          <b>Budget & Feature Check</b>
+        </div>
+        <span>PROJECT COST REVIEW</span>
+      </div>
+
+      <p className="edit-hint">
+        Enter the client's budget and your estimated project cost.
+      </p>
+
+      <label htmlFor="client-budget">CLIENT BUDGET (₹)</label>
+      <input
+        id="client-budget"
+        type="number"
+        min="1"
+        value={clientBudget}
+        onChange={(e) => setClientBudget(e.target.value)}
+        placeholder="Example: 25000"
+      />
+
+      <label htmlFor="estimated-cost">ESTIMATED PROJECT COST (₹)</label>
+
+<div className="feature-estimates">
+  <h3>Feature Cost Breakdown</h3>
+  <p className="edit-hint">
+    Add each requested feature and enter your estimated cost.
+  </p>
+
+  <input
+    type="text"
+    value={newFeatureName}
+    onChange={(e) => setNewFeatureName(e.target.value)}
+    placeholder="Feature name (e.g. Login system)"
+  />
+
+  <input
+    type="number"
+    min="1"
+    value={newFeatureCost}
+    onChange={(e) => setNewFeatureCost(e.target.value)}
+    placeholder="Estimated feature cost (₹)"
+  />
+
+  <button
+    type="button"
+    className="small-solid"
+    onClick={addFeatureEstimate}
+    disabled={!newFeatureName.trim() || !newFeatureCost.trim()}
+  >
+    Add Feature
+  </button>
+
+  {featureEstimates.map((feature) => (
+    <div className="feature-estimate-row" key={feature.id}>
+      <span>{feature.name}</span>
+      <b>₹{Number(feature.cost).toLocaleString("en-IN")}</b>
+      <button
+        type="button"
+        className="small-outline"
+        onClick={() => removeFeatureEstimate(feature.id)}
+      >
+        Remove
+      </button>
+    </div>
+  ))}
+
+  {featureEstimates.length > 0 && (
+    <div className="feature-total">
+      Total feature estimate: ₹
+      {featureEstimateTotal.toLocaleString("en-IN")}
+    </div>
+  )}
+</div>
+
+      <input
+        id="estimated-cost"
+        type="number"
+        min="1"
+        value={estimatedProjectCost}
+        onChange={(e) => setEstimatedProjectCost(e.target.value)}
+        placeholder="Enter your estimated cost"
+      />
+
+      {clientBudget.trim() &&
+  (estimatedProjectCost.trim() || featureEstimates.length > 0) && (
+    <div className="budget-result">
+      {getBudgetStatus()}
+    </div>
+  )}
+    </div>
+
+    {replySuggestions.length === 0 && clientReply.trim() && (
+      <p className="edit-hint">
+        No suggestions yet. Analyse the reply to check for matching answers.
+      </p>
+    )}
+  </div>
+)}
+
+{activeTab === "deadline" && (
+  <div className="reply-panel">
+    <div className="editor-head">
+      <div>
+        <FileCheck2 size={16}/>
+        <b>Deadline Feasibility Check</b>
+      </div>
+      <span>DELIVERY PLANNING</span>
+    </div>
+
+    <p className="edit-hint">
+      Estimate feature effort and check whether your project can be completed before the deadline.
+    </p>
+
+    <label htmlFor="project-deadline">PROJECT DEADLINE</label>
+    <input
+      id="project-deadline"
+      type="date"
+      value={deadline}
+      onChange={(e) => setDeadline(e.target.value)}
+    />
+
+    <label htmlFor="daily-hours">AVAILABLE WORKING HOURS PER DAY</label>
+    <input
+      id="daily-hours"
+      type="number"
+      min="1"
+      max="24"
+      value={dailyWorkingHours}
+      onChange={(e) => setDailyWorkingHours(e.target.value)}
+    />
+<label htmlFor="working-days">WORKING DAYS PER WEEK</label>
+<select
+  id="working-days"
+  value={workingDaysPerWeek}
+  onChange={(e) => setWorkingDaysPerWeek(e.target.value)}
+>
+  <option value="5">5 days (Monday–Friday)</option>
+  <option value="6">6 days (Monday–Saturday)</option>
+  <option value="7">7 days (Every day)</option>
+</select>
+    <div className="budget-check">
+      <div className="editor-head">
+        <div>
+          <FileCheck2 size={16}/>
+          <b>Feature Effort Breakdown</b>
+        </div>
+        <span>EFFORT ESTIMATION</span>
+      </div>
+
+      <input
+        type="text"
+        value={newDeadlineFeature}
+        onChange={(e) => setNewDeadlineFeature(e.target.value)}
+        placeholder="Feature name (e.g. Login system)"
+      />
+
+      <label>FEATURE DIFFICULTY</label>
+      <select
+        value={newFeatureDifficulty}
+        onChange={(e) =>
+          setNewFeatureDifficulty(
+            e.target.value as "Easy" | "Medium" | "Hard"
+          )
+        }
+      >
+        <option value="Easy">Easy</option>
+        <option value="Medium">Medium</option>
+        <option value="Hard">Hard</option>
+      </select>
+
+      <label>ESTIMATED EFFORT (HOURS)</label>
+      <input
+        type="number"
+        min="1"
+        value={newFeatureHours}
+        onChange={(e) => setNewFeatureHours(e.target.value)}
+        placeholder="Example: 10"
+      />
+
+      <button
+        type="button"
+        className="small-solid"
+        onClick={addDeadlineFeature}
+        disabled={!newDeadlineFeature.trim() || !newFeatureHours.trim()}
+      >
+        Add Feature
+      </button>
+
+      {deadlineFeatures.map((feature) => (
+        <div className="feature-estimate-row" key={feature.id}>
+          <span>
+            {feature.name} · {feature.difficulty}
+          </span>
+          <b>{feature.hours} hrs</b>
+          <button
+            type="button"
+            className="small-outline"
+            onClick={() => removeDeadlineFeature(feature.id)}
+          >
+            Remove
+          </button>
+        </div>
+      ))}
+
+      <div className="feature-total">
+        Total estimated effort: {totalEffortHours} hours
+      </div>
+    </div>
+
+    <div
+  className={`budget-result ${
+    getDeadlineStatus().startsWith("Achievable")
+      ? "deadline-achievable"
+      : getDeadlineStatus().startsWith("Tight")
+      ? "deadline-tight"
+      : getDeadlineStatus().startsWith("Not realistic")
+      ? "deadline-unrealistic"
+      : ""
+  }`}
+>
+  <b>Deadline Assessment</b>
+  <p>{getDeadlineStatus()}</p>
+</div>
+
+    {deadline && deadlineFeatures.length > 0 && (
+      <p className="edit-hint">
+        This estimate assumes you can work every day until the deadline.
+        Actual availability may vary.
+      </p>
+    )}
+  </div>
+)}
+
                 {activeTab === "brief" && <div className="brief-editor">
                   <div className="project-name-field">
   <label htmlFor="project-name">PROJECT NAME</label>

@@ -219,3 +219,245 @@ button:disabled {
 .project-name-field input::placeholder {
   color: #aaa5b8;
 }
+/* Client Reply Processing */
+.reply-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.reply-panel textarea {
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  padding: 16px;
+  border: 1px solid #dedaf0;
+  border-radius: 12px;
+  background: #fff;
+  color: #25213a;
+  font: inherit;
+  line-height: 1.6;
+}
+
+.reply-panel textarea:focus {
+  outline: none;
+  border-color: #7860d8;
+  box-shadow: 0 0 0 3px rgba(120, 96, 216, 0.12);
+}
+
+.reply-panel .finding-card {
+  margin-top: 12px;
+}
+/* Budget and Feature Check */
+.budget-check {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid #dedaf0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.budget-check label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  color: #625b79;
+}
+
+.budget-check input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dedaf0;
+  border-radius: 9px;
+  font: inherit;
+}
+
+.budget-check input:focus {
+  outline: none;
+  border-color: #7860d8;
+  box-shadow: 0 0 0 3px rgba(120, 96, 216, 0.12);
+}
+
+.budget-result {
+  padding: 14px;
+  border-radius: 9px;
+  background: #f3f0ff;
+  color: #49358e;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Deadline assessment colors */
+
+.deadline-achievable {
+  background: #e8f8ed;
+  border: 1px solid #22c55e;
+  color: #166534;
+}
+
+.deadline-tight {
+  background: #fff0e8;
+  border: 1px solid #f04438;
+  color: #c2410c;
+}
+
+.deadline-unrealistic {
+  background: #fee2e2;
+  border: 1px solid #991b1b;
+  color: #7f1d1d;
+}
+
+/* ===== Authentication Screen ===== */
+
+.auth-container {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 50%, #eef2ff 100%) !important;
+}
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(55, 48, 163, 0.10);
+}
+
+.auth-card h1 {
+  margin-bottom: 8px;
+  color: #5b21b6;
+  font-size: 30px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.auth-card > p {
+  margin-bottom: 24px;
+  color: #64748b;
+  text-align: center;
+  font-size: 14px;
+}
+
+.auth-card label {
+  display: block;
+  margin: 16px 0 7px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 9px;
+  outline: none;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.auth-card input:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+.auth-card button[type="submit"] {
+  width: 100%;
+  margin-top: 24px;
+  padding: 13px;
+  border: none;
+  border-radius: 9px;
+  background: #6d28d9;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.auth-card button[type="submit"]:hover {
+  background: #5b21b6;
+}
+
+.auth-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-card .auth-toggle {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #6d28d9;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-error {
+  color: #dc2626 !important;
+  font-size: 13px;
+}
+
+.auth-message {
+  color: #15803d !important;
+  font-size: 13px;
+}
+
+/* ===== Saved Projects ===== */
+
+.saved-project-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0;
+  padding: 3px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.saved-project-item:hover {
+  background: #f3f0ff;
+}
+
+.saved-project-item .side-link {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.saved-project-item .side-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.delete-project-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+}
+
+.delete-project-btn:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 25px 20px;
+  }
+}

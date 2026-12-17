@@ -677,33 +677,37 @@ function reset() {
         </div>
         <div className="side-rule" />
         <div className="workspace-label">WORKSPACE</div>
-        <div className="workspace-label">MY PROJECTS</div>
+        <div className="saved-projects-section">
+  <div className="workspace-label">MY PROJECTS</div>
 
-{savedProjects.length === 0 ? (
-  <p className="edit-hint">No saved projects yet.</p>
-) : (
-  savedProjects.map((project) => (
-    <div key={project.id} className="saved-project-item">
-      <button
-        className="side-link"
-        onClick={() => openProject(project.id)}
-        title={project.title}
-      >
-        <FileText size={17} />
-        <span>{project.title}</span>
-      </button>
+  <div className="saved-projects-list">
+    {savedProjects.length === 0 ? (
+      <p className="edit-hint">No saved projects yet.</p>
+    ) : (
+      savedProjects.map((project) => (
+        <div key={project.id} className="saved-project-item">
+          <button
+            className="side-link"
+            onClick={() => openProject(project.id)}
+            title={project.title}
+          >
+            <FileText size={17} />
+            <span>{project.title}</span>
+          </button>
 
-      <button
-        className="delete-project-btn"
-        onClick={() => deleteProject(project.id)}
-        title="Delete project"
-        aria-label={`Delete ${project.title}`}
-      >
-        <Trash2 size={15} />
-      </button>
-    </div>
-  ))
-)}
+          <button
+            className="delete-project-btn"
+            onClick={() => deleteProject(project.id)}
+            title="Delete project"
+            aria-label={`Delete ${project.title}`}
+          >
+            <Trash2 size={15} />
+          </button>
+        </div>
+      ))
+    )}
+  </div>
+</div>
         <button className={`side-link ${activeTab === "overview" || activeTab === "annotated" ? "active" : ""}`} onClick={() => setActiveTab("overview")}><ScanSearch size={17}/> Request review <span className="side-dot"/></button>
         <button className={`side-link ${activeTab === "brief" ? "active" : ""}`} onClick={() => setActiveTab("brief")}><FileText size={17}/> Brief builder</button>
         <button className={`side-link ${activeTab === "questions" ? "active" : ""}`} onClick={() => setActiveTab("questions")}><MessageCircle size={17}/> Client questions</button>
@@ -728,7 +732,7 @@ function reset() {
         <header className="topbar">
           <div className="breadcrumb">Workspace <span>/</span> <b>{activeLabel}</b></div>
           <div className="top-actions">
-            <button className="side-link" onClick={saveProject}>
+            <button className="side-link save-project-btn" onClick={saveProject}>
   <FileCheck2 size={17} /> Save Project
 </button>
           <div className="text-size-controls">

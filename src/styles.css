@@ -461,3 +461,93 @@ button:disabled {
     padding: 25px 20px;
   }
 }
+/* Keep saved projects scrollable */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.saved-projects-section {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.saved-projects-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+.saved-projects-list {
+  max-height: 220px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  padding-right: 4px;
+}
+
+/* Keep account buttons accessible */
+.sidebar > .side-link {
+  flex-shrink: 0;
+}
+
+.sidebar .side-bottom {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+/* Highlight saved project names */
+.saved-projects-list .saved-project-item .side-link {
+  color: #f5f3ff;
+  font-weight: 600;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  border-radius: 8px;
+}
+
+.saved-projects-list .saved-project-item .side-link span {
+  color: #f5f3ff;
+  opacity: 1;
+}
+
+.saved-projects-list .saved-project-item .side-link:hover {
+  background: rgba(139, 92, 246, 0.3);
+  border-color: #a78bfa;
+}
+/* Highlight MY PROJECTS heading */
+.saved-projects-section > .workspace-label {
+  color: #c4b5fd;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  background: rgba(139, 92, 246, 0.18);
+  border-left: 3px solid #a78bfa;
+  border-radius: 6px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+}
+/* Highlight Save Project button */
+.save-project-btn {
+  background: #7c3aed !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  border: 1px solid #a78bfa !important;
+  border-radius: 8px;
+  padding: 9px 16px;
+  box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
+  transition: all 0.2s ease;
+}
+
+.save-project-btn:hover {
+  background: #6d28d9 !important;
+  border-color: #c4b5fd !important;
+  box-shadow: 0 5px 14px rgba(124, 58, 237, 0.4);
+  transform: translateY(-1px);
+}

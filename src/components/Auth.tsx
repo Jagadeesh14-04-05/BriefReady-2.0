@@ -2,6 +2,9 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 
+const DEMO_EMAIL = "briefready.demo@gmail.com";
+const DEMO_PASSWORD = "BriefDemo#2026!Kr7";
+
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
@@ -48,11 +51,54 @@ export default function Auth() {
     }
   };
 
+  const handleDemoLogin = async () => {
+    setLoading(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: DEMO_EMAIL,
+        password: DEMO_PASSWORD,
+      });
+
+      if (error) throw error;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Demo login failed.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="auth-container">
       <form className="auth-card" onSubmit={handleSubmit}>
         <h1>BriefReady</h1>
-        <p>{isLogin ? "Welcome back! Sign in to continue." : "Create your BriefReady account."}</p>
+        <p>
+          {isLogin
+            ? "Welcome back! Sign in to continue."
+            : "Create your BriefReady account."}
+        </p>
+
+        {isLogin && (
+          <div className="demo-login-card">
+            <h3>Try BriefReady Demo</h3>
+            <p>Explore the application using our demo account.</p>
+
+            <p><strong>Email:</strong> {DEMO_EMAIL}</p>
+            <p><strong>Password:</strong> {DEMO_PASSWORD}</p>
+
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={loading}
+            >
+              {loading ? "Please wait..." : "Login with Demo Account"}
+            </button>
+
+            <small>Three sample projects are already available.</small>
+          </div>
+        )}
 
         <label htmlFor="auth-email">Email</label>
         <input
